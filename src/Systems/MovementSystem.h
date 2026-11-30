@@ -5,7 +5,7 @@
 #include "../Components/PlayerComponent.h"
 #include "../Components/RigidBodyComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "SDL_keycode.h"
 
 class MovementSystem: public System {

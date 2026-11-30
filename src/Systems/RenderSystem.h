@@ -4,10 +4,10 @@
 #include <algorithm>
 #include <SDL_render.h>
 
+#include "../AssetStore/AssetStore.h"
 #include "../Components/SpriteComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../ECS/ECS.h"
-#include "../AssetStore/AssetStore.h"
+#include "../ECS/EntityManager.h"
 
 
 class RenderSystem: public System{

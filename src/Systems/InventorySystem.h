@@ -2,7 +2,7 @@
 #define INC_2DGAMEENGINE_INVENTORYSYSTEM_H
 
 #include "../Components/InventoryComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../EventBus/EventBus.h"
 #include "../Events/LootEvent.h"
 

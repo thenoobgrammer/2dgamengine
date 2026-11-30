@@ -29,11 +29,11 @@ class KeyboardControlSystem : public System {
 
         void Subscribe(std::unique_ptr<EventBus>& eventBus) {
             this->eventBus = eventBus.get();
-            eventBus->Subscribe<KeyPressedEvent>(this, &KeyboardControlSystem::onKeypress);
+            eventBus->Subscribe<KeyPressedEvent>(this, &KeyboardControlSystem::onKeyPress);
             eventBus->Subscribe<KeyUpEvent>(this, &KeyboardControlSystem::onKeyUp);
         }
 
-        void onKeypress(KeyPressedEvent &keyEvent) {
+        void onKeyPress(KeyPressedEvent &keyEvent) {
             for (auto entity: GetSystemEntities()) {
                 auto& keyboard = entity.GetComponent<KeyboardControlledComponent>();
                 auto& sprite = entity.GetComponent<SpriteComponent>();
@@ -67,10 +67,6 @@ class KeyboardControlSystem : public System {
                         break;
                     case SDLK_LCTRL:
                         rigidbody.velocity = glm::vec2(0);
-                        break;
-                    case SDLK_SPACE:
-                        projectile.shouldEmit = true;
-                        projectile.velocity = glm::vec2(1.0) * 400.0f;
                         break;
                 }
             }

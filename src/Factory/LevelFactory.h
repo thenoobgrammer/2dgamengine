@@ -4,7 +4,7 @@
 
 #include <string>
 
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 
 class LevelFactory {
   Registry *registry = nullptr;

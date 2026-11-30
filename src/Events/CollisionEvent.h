@@ -1,6 +1,6 @@
 #ifndef INC_2DGAMEENGINE_COLLISIONEVENT_H
 #define INC_2DGAMEENGINE_COLLISIONEVENT_H
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../EventBus/Event.h"
 
 class CollisionEvent: public Event {

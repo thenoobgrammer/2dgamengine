@@ -1,6 +1,7 @@
 #ifndef INC_2DGAMEENGINE_PROJECTILEEMITSYSTEM_H
 #define INC_2DGAMEENGINE_PROJECTILEEMITSYSTEM_H
 
+#include <SDL.h>
 #include "../Components/BoxColliderComponent.h"
 #include "../Components/MouseTrackComponent.h"
 #include "../Components/PlayerComponent.h"
@@ -9,8 +10,7 @@
 #include "../Components/RigidBodyComponent.h"
 #include "../Components/SpriteComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../ECS/ECS.h"
-#include <SDL.h>
+#include "../ECS/EntityManager.h"
 
 class ProjectileEmitSystem : public System {
 public:

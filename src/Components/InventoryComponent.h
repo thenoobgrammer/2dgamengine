@@ -1,6 +1,6 @@
 #ifndef INC_2DGAMEENGINE_INVENTORYCOMPONENT_H
 #define INC_2DGAMEENGINE_INVENTORYCOMPONENT_H
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 
 struct InventoryComponent {
     std::vector<Entity> items;

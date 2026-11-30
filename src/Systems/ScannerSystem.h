@@ -3,7 +3,7 @@
 #include "../Components/ItemComponent.h"
 #include "../Components/PlayerComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 
 class ScannerSystem: public System {
 public:

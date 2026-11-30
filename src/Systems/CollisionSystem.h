@@ -2,11 +2,11 @@
 #define INC_2DGAMEENGINE_COLLISIONSYSTEM_H
 
 #include "../Components/BoxColliderComponent.h"
-#include "../Components/TransformComponent.h"
 #include "../Components/SpriteComponent.h"
-#include "../ECS/ECS.h"
-#include "../Events/CollisionEvent.h"
+#include "../Components/TransformComponent.h"
+#include "../ECS/EntityManager.h"
 #include "../EventBus/EventBus.h"
+#include "../Events/CollisionEvent.h"
 
 class CollisionSystem: public System {
     public:

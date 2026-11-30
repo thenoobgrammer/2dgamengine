@@ -6,7 +6,7 @@
 #include "../Components/LifeTimeComponent.h"
 #include "../Components/TextComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 
 class RenderTextSystem: public System {
   public:

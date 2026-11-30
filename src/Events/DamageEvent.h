@@ -1,7 +1,7 @@
 #ifndef INC_2DGAMEENGINE_DAMAGEEVENT_H
 #define INC_2DGAMEENGINE_DAMAGEEVENT_H
 
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../EventBus/Event.h"
 
 class DamageEvent: public Event {

@@ -5,12 +5,12 @@
 
 #include "../Components/BoxColliderComponent.h"
 #include "../Components/CameraFollowComponent.h"
+#include "../Components/InventoryComponent.h"
 #include "../Components/KeyboardControlledComponent.h"
 #include "../Components/RigidBodyComponent.h"
 #include "../Components/SpriteComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../Components/InventoryComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../Logger/Logger.h"
 #include "../Systems/AnimationSystem.h"
 #include "../Systems/CameraMovementSystem.h"
@@ -38,6 +38,7 @@
 
 #include "../Factory/ItemFactory.h"
 #include "../Systems/LootSystem.h"
+#include "../Systems/MouseControlSystem.h"
 
 int Game::windowWidth;
 int Game::windowHeight;
@@ -166,6 +167,7 @@ void Game::RegisterSystems() const {
   registry->AddSystem<CollisionSystem>();
   registry->AddSystem<DamageSystem>();
   registry->AddSystem<KeyboardControlSystem>();
+  registry->AddSystem<MouseControlSystem>();
   registry->AddSystem<CameraMovementSystem>();
   registry->AddSystem<ProjectileEmitSystem>();
   registry->AddSystem<HealthSystem>();
@@ -227,6 +229,7 @@ void Game::Update() {
   // Perform subscriptions of the events of all systems
   registry->GetSystem<DamageSystem>().Subscribe(eventBus);
   registry->GetSystem<KeyboardControlSystem>().Subscribe(eventBus);
+  registry->GetSystem<MouseControlSystem>().Subscribe(eventBus);
   registry->GetSystem<HealthSystem>().Subscribe(eventBus, registry);
   registry->GetSystem<MouseTrackingSystem>().Subscribe(eventBus);
   registry->GetSystem<InventorySystem>().Subscribe(eventBus);

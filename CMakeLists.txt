@@ -33,8 +33,8 @@ add_executable(2dgameengine src/Main.cpp
         src/Logger/Logger.cpp
         src/Components/TransformComponent.h
         src/Systems/MovementSystem.h
-        src/ECS/ECS.h
-        src/ECS/ECS.cpp
+        src/ECS/EntityManager.h
+        src/ECS/EntityManager.cpp
         src/Components/RigidBodyComponent.h
         src/Components/SpriteComponent.h
         src/Systems/RenderSystem.h
@@ -96,6 +96,7 @@ add_executable(2dgameengine src/Main.cpp
         src/Components/DialogueComponent.h
         src/tools/LinkedList.cpp
         src/tools/LinkedList.h
+        src/Systems/MouseControlSystem.h
 )
 
 target_compile_definitions(2dgameengine PRIVATE

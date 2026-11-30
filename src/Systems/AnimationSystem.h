@@ -5,7 +5,7 @@
 #include <windows.h>
 #include "../Components/AnimationComponent.h"
 #include "../Components/SpriteComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 
 #include "../Components/DropAnimationComponent.h"
 

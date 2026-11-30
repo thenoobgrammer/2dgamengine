@@ -5,7 +5,7 @@
 #include "../Components/LifeTimeComponent.h"
 #include "../Components/LootTableComponent.h"
 #include "../Components/TextComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../Events/DamageEvent.h"
 #include "../Events/DropLootEvent.h"
 

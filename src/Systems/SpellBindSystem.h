@@ -1,6 +1,6 @@
 #ifndef INC_2DGAMEENGINE_SPELLBINDSYSTEM_H
 #define INC_2DGAMEENGINE_SPELLBINDSYSTEM_H
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 
 class SpellBindSystem: public System {
     enum ElementalOrbs {

@@ -5,7 +5,7 @@
 #include "../Components/RigidBodyComponent.h"
 #include "../Components/TagComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 
 class AISystem: public System {
   public:

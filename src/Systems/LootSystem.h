@@ -1,11 +1,11 @@
 #ifndef INC_2DGAMEENGINE_ENEMYKILLSYSTEM_H
 #define INC_2DGAMEENGINE_ENEMYKILLSYSTEM_H
+#include <random>
 #include "../Components/LootTableComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../EventBus/EventBus.h"
 #include "../Events/DropLootEvent.h"
 #include "../Factory/ItemFactory.h"
-#include <random>
 
 class LootSystem: public System {
 public:

@@ -1,7 +1,7 @@
 #ifndef INC_2DGAMEENGINE_ITEMFACTORY_H
 #define INC_2DGAMEENGINE_ITEMFACTORY_H
 #include "../Components/elements/Item.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "glm/glm.hpp"
 
 

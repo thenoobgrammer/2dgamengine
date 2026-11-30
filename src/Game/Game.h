@@ -4,7 +4,7 @@
 #include <SDL.h>
 
 #include "../AssetStore/AssetStore.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../EventBus/EventBus.h"
 #include "../Factory/EnemyFactory.h"
 #include "../Factory/ItemFactory.h"

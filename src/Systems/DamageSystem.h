@@ -6,7 +6,7 @@
 #include "../Components/NameComponent.h"
 #include "../Components/ProjectileComponent.h"
 #include "../Components/TagComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../EventBus/EventBus.h"
 #include "../Events/CollisionEvent.h"
 #include "../Events/DamageEvent.h"

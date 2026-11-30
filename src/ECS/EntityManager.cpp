@@ -1,7 +1,9 @@
-#include "ECS.h"
 #include <algorithm>
+#include "EntityManager.h"
 
 int IComponent::nextId = 0;
+
+// --------------Entity management-------------
 
 int Entity::GetId() const {
   return id;
@@ -10,6 +12,8 @@ int Entity::GetId() const {
 void Entity::Kill() {
   registry->KillEntity(*this);
 }
+
+// --------------System management-------------
 
 void System::AddEntityToSystem(Entity entity) {
   entities.push_back(entity);
@@ -28,6 +32,8 @@ std::vector<Entity> System::GetSystemEntities() const {
 const Signature& System::GetComponentSignature() const {
   return componentSignature;
 };
+
+// --------------Registry management-------------
 
 Entity Registry::CreateEntity() {
   int entityId;

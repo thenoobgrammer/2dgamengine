@@ -3,7 +3,7 @@
 
 #include "../Components/CameraFollowComponent.h"
 #include "../Components/TransformComponent.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "../Game/Game.h"
 
 #include <SDL.h>

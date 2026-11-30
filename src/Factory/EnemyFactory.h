@@ -3,7 +3,7 @@
 #include "../Components/AIComponent.h"
 #include "../Components/elements/AIBehavior.h"
 #include "../Components/elements/DropItem.h"
-#include "../ECS/ECS.h"
+#include "../ECS/EntityManager.h"
 #include "glm/vec2.hpp"
 
 enum class EnemyType {
