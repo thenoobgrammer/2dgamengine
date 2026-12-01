@@ -5,10 +5,12 @@
 struct InventoryComponent {
     std::vector<Entity> items;
     int maxSlot;
+    bool expanded;
 
-    InventoryComponent(std::vector<Entity> items = {}, int maxSlot = 20) {
+    InventoryComponent(std::vector<Entity> items = {}, int maxSlot = 20, bool expanded = false) {
         this->items = items;
         this->maxSlot = maxSlot;
+        this->expanded = expanded;
     }
 };
 

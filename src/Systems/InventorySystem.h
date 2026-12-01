@@ -5,6 +5,7 @@
 #include "../ECS/EntityManager.h"
 #include "../EventBus/EventBus.h"
 #include "../Events/LootEvent.h"
+#include <iostream>
 
 class InventorySystem: public System {
     enum Filter {
@@ -23,6 +24,7 @@ class InventorySystem: public System {
 
         void Subscribe(std::unique_ptr<EventBus>& eventBus) {
             eventBus->Subscribe<LootEvent>(this, &InventorySystem::onLoot);
+            eventBus->Subscribe<KeyPressedEvent>(this, &InventorySystem::onPressTab);
         }
 
         void filter(Filter by) {};
@@ -31,6 +33,16 @@ class InventorySystem: public System {
         void remove(Entity &) {};
         void transfer(Entity &from, Entity &to, Entity &item) {};
         bool isFull(const InventoryComponent &inventory) { return inventory.items.size() >= inventory.maxSlot; };
+
+        void onPressTab(KeyPressedEvent &key) {
+            if (key.symbol == SDLK_TAB) {
+                for (auto &entity: GetSystemEntities()) {
+                    auto &inventory = entity.GetComponent<InventoryComponent>();
+                    inventory.expanded = !inventory.expanded;
+                    Logger::Log(std::string("Inventory is ") + std::string(inventory.expanded ? "expanded" : "collapsed"));
+                }
+            }
+        }
 
         void onLoot(LootEvent &event) {
             for (auto &entity: GetSystemEntities()) {
