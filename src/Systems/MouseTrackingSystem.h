@@ -1,5 +1,4 @@
-#ifndef INC_2DGAMEENGINE_FOLLOWMOUSEMOVEMENT_H
-#define INC_2DGAMEENGINE_FOLLOWMOUSEMOVEMENT_H
+#pragma once
 
 #include "../Components/PlayerComponent.h"
 #include "../Components/TransformComponent.h"
@@ -44,5 +43,3 @@ class MouseTrackingSystem: public System {
 
   }
 };
-
-#endif

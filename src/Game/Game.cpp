@@ -6,7 +6,7 @@
 #include "../Components/BoxColliderComponent.h"
 #include "../Components/CameraFollowComponent.h"
 #include "../Components/InventoryComponent.h"
-#include "../Components/KeyboardControlledComponent.h"
+#include "../Components/InputComponent.h"
 #include "../Components/RigidBodyComponent.h"
 #include "../Components/SpriteComponent.h"
 #include "../Components/TransformComponent.h"
@@ -16,7 +16,7 @@
 #include "../Systems/CameraMovementSystem.h"
 #include "../Systems/CollisionSystem.h"
 #include "../Systems/DamageSystem.h"
-#include "../Systems/KeyboardControlSystem.h"
+#include "../Systems/InputControlSystem.h"
 #include "../Systems/MovementSystem.h"
 #include "../Systems/ProjectileEmitSystem.h"
 #include "../Systems/RenderSystem.h"
@@ -40,6 +40,7 @@
 #include "../Systems/LootSystem.h"
 #include "../Systems/MouseControlSystem.h"
 
+struct SettingsComponent;
 int Game::windowWidth;
 int Game::windowHeight;
 int Game::mapWidth;
@@ -135,28 +136,9 @@ void Game::LoadLevel(const int level) const {
 void Game::ProcessInput() {
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
-    switch (event.type) {
-    case SDL_QUIT:
+    if (event.type == SDL_QUIT || event.key.keysym.sym == SDLK_ESCAPE)
       isRunning = false;
-      break;
-    case SDL_KEYDOWN:
-      if (event.key.keysym.sym == SDLK_ESCAPE) {
-        isRunning = false;
-      } else if (event.key.keysym.sym == SDLK_d) {
-        debugColliders = !debugColliders;
-      }
-      eventBus->Emit<KeyPressedEvent>(event.key.keysym.sym);
-      break;
-    case SDL_KEYUP:
-      eventBus->Emit<KeyUpEvent>(event.key.keysym.sym);
-      break;
-    case SDL_MOUSEBUTTONDOWN:
-      eventBus->Emit<MouseEvent>(event.button);
-      break;
-    case SDL_MOUSEMOTION:
-      eventBus->Emit<MouseEvent>(event.motion);
-      break;
-    }
+    eventBus->Emit<InputEvent>(event);
   }
 }
 
@@ -166,7 +148,7 @@ void Game::RegisterSystems() const {
   registry->AddSystem<AnimationSystem>();
   registry->AddSystem<CollisionSystem>();
   registry->AddSystem<DamageSystem>();
-  registry->AddSystem<KeyboardControlSystem>();
+  registry->AddSystem<InputControlSystem>();
   registry->AddSystem<MouseControlSystem>();
   registry->AddSystem<CameraMovementSystem>();
   registry->AddSystem<ProjectileEmitSystem>();
@@ -228,8 +210,9 @@ void Game::Update() {
 
   // Perform subscriptions of the events of all systems
   registry->GetSystem<DamageSystem>().Subscribe(eventBus);
-  registry->GetSystem<KeyboardControlSystem>().Subscribe(eventBus);
+  registry->GetSystem<InputControlSystem>().Subscribe(eventBus);
   registry->GetSystem<MouseControlSystem>().Subscribe(eventBus);
+  registry->GetSystem<MovementSystem>().Subscribe(eventBus);
   registry->GetSystem<HealthSystem>().Subscribe(eventBus, registry);
   registry->GetSystem<MouseTrackingSystem>().Subscribe(eventBus);
   registry->GetSystem<InventorySystem>().Subscribe(eventBus);
@@ -256,16 +239,12 @@ void Game::SpawnPlayer() const {
   player.AddComponent<PlayerComponent>();
   player.AddComponent<NameComponent>("player");
   player.AddComponent<TransformComponent>(glm::vec2(50.0, 120.0), glm::vec2(1.0, 1.0), 0.0);
-  player.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+  player.AddComponent<RigidBodyComponent>(glm::vec2(200.0), glm::vec2(0.0, 0.0));
   player.AddComponent<SpriteComponent>("", 32, 128, 2);
   player.AddComponent<TagComponent>(Tag::Player);
   // player.AddComponent<AnimationComponent>(1, 1, 10, true);
-  player.AddComponent<KeyboardControlledComponent>(
-      glm::vec2(0, -200),
-      glm::vec2(200, 0),
-      glm::vec2(0, 200),
-      glm::vec2(-200, 0)
-  );
+  player.AddComponent<InputComponent>();
+  player.AddComponent<SettingsComponent>();
   player.AddComponent<CameraFollowComponent>();
   player.AddComponent<ProjectileEmitterComponent>(glm::vec2(0), 0, 10000);
   player.AddComponent<MouseTrackComponent>();

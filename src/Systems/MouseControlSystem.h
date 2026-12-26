@@ -12,11 +12,13 @@ class MouseControlSystem : public System {
 
         void Subscribe(std::unique_ptr<EventBus>& eventBus) {
             this->eventBus = eventBus.get();
-            eventBus->Subscribe<MouseEvent>(this, &MouseControlSystem::onMouseButtonPress);
+            eventBus->Subscribe<ActionEvent>(this, &MouseControlSystem::onMouseButtonPress);
         }
 
-        void onMouseButtonPress(MouseEvent& e) {
-            if (e.buttonEvent.button == SDL_BUTTON_LEFT) {
+        void onMouseButtonPress(ActionEvent& ae) {
+            if (!ae.pressed) return;
+
+            if (ae.action == Action::Cast) {
                 for (auto entity: GetSystemEntities()) {
                     auto& projectile = entity.GetComponent<ProjectileEmitterComponent>();
                     projectile.shouldEmit = true;

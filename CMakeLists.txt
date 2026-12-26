@@ -48,9 +48,9 @@ add_executable(2dgameengine src/Main.cpp
         src/EventBus/EventBus.h
         src/EventBus/Event.h
         src/Systems/DamageSystem.h
-        src/Systems/KeyboardControlSystem.h
+        src/Systems/InputControlSystem.h
         src/Events/KeyPressedEvent.h
-        src/Components/KeyboardControlledComponent.h
+        src/Components/InputComponent.h
         src/Components/CameraFollowComponent.h
         src/Systems/CameraMovementSystem.h
         src/Components/ProjectileEmitterComponent.h
@@ -97,6 +97,10 @@ add_executable(2dgameengine src/Main.cpp
         src/tools/LinkedList.cpp
         src/tools/LinkedList.h
         src/Systems/MouseControlSystem.h
+        src/Components/SettingsComponent.h
+        src/Events/InputEvent.h
+        src/Events/MovementEvent.h
+        src/Events/ActionEvent.h
 )
 
 target_compile_definitions(2dgameengine PRIVATE
