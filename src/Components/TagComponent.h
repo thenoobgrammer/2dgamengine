@@ -1,5 +1,4 @@
-#ifndef INC_2DGAMEENGINE_TAGCOMPONENT_H
-#define INC_2DGAMEENGINE_TAGCOMPONENT_H
+#pragma once
 
 enum class Tag {
   None,
@@ -7,6 +6,7 @@ enum class Tag {
   Enemy,
   Projectile,
   Obstacle,
+  Npc,
   UIElement
 };
 
@@ -15,5 +15,3 @@ struct TagComponent {
 
   TagComponent(Tag tag = Tag::None) : tag(tag) {}
 };
-
-#endif // INC_2DGAMEENGINE_TAGCOMPONENT_H

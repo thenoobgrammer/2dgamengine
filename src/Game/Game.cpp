@@ -126,11 +126,23 @@ void Game::LoadFonts() const {
 }
 
 void Game::LoadLevel(const int level) const {
-  RegisterSystems();
+  // RegisterSystems();
   LoadAssets();
   LoadFonts();
   levelFactory->LoadLevel(level);
   SpawnEntities(level);
+}
+
+void Game::LoadSandbox() const {
+  LoadAssets();
+  SpawnPlayer();
+
+  Entity box = registry->CreateEntity();
+  box.AddComponent<TransformComponent>(glm::vec2(50, 0));
+  box.AddComponent<BoxColliderComponent>(50, windowHeight);
+  box.AddComponent<SpriteComponent>("", 32, windowHeight, 2);
+  box.AddComponent<NameComponent>("Left wall");
+  box.AddComponent<TagComponent>(Tag::Obstacle);
 }
 
 void Game::ProcessInput() {
@@ -176,6 +188,7 @@ void Game::Render() const {
 }
 
 void Game::Run() {
+  RegisterSystems();
   Setup();
   while (isRunning) {
     ProcessInput();
@@ -185,12 +198,13 @@ void Game::Run() {
 }
 
 void Game::Setup() {
-  LoadLevel(0);
+  // LoadLevel(0);
+  LoadSandbox();
 }
 
 void Game::SpawnEntities(const int level) const {
   SpawnPlayer();
-  SpawnUI();
+  // SpawnUI();
 }
 
 void Game::Update() {
@@ -238,9 +252,10 @@ void Game::SpawnPlayer() const {
   Entity player = registry->CreateEntity();
   player.AddComponent<PlayerComponent>();
   player.AddComponent<NameComponent>("player");
-  player.AddComponent<TransformComponent>(glm::vec2(50.0, 120.0), glm::vec2(1.0, 1.0), 0.0);
-  player.AddComponent<RigidBodyComponent>(glm::vec2(200.0), glm::vec2(0.0, 0.0));
-  player.AddComponent<SpriteComponent>("", 32, 128, 2);
+  player.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 32, windowHeight/2-60), glm::vec2(1.0, 1.0), 0.0);
+  player.AddComponent<RigidBodyComponent>(glm::vec2(0), glm::vec2(0), glm::vec2(200.0));
+  player.AddComponent<BoxColliderComponent>(32, 60);
+  player.AddComponent<SpriteComponent>("", 32, 60, 2);
   player.AddComponent<TagComponent>(Tag::Player);
   // player.AddComponent<AnimationComponent>(1, 1, 10, true);
   player.AddComponent<InputComponent>();

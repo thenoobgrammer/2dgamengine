@@ -44,11 +44,14 @@ void LevelFactory::LoadLevel(int level = 0) {
     LoadTilemapLayer(assetId, filename, zindex, tilesize, tilescale, tilesetcols);
   }
 
+    const Json::Value& enemyCount =  data["total_enemy_count"];
     const Json::Value& enemies =  data["enemies"];
 
-    for (const auto& key : enemies.getMemberNames()) {
+    if (enemyCount > 0) {
+      for (const auto& key : enemies.getMemberNames()) {
         int count =  enemies[key].asInt();
         enemy_factory->Spawn(EnemyFactory::EnemyTypeFromString(key), "normal", glm::vec2(0), count);
+      }
     }
 
   file.close();

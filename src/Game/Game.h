@@ -46,6 +46,7 @@ public:
     void Render() const;
     void Destroy() const;
     void LoadLevel(int level) const;
+    void LoadSandbox() const;
     void Setup();
 
     static int windowWidth;

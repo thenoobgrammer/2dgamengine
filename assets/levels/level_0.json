@@ -22,7 +22,7 @@
       "tileset_columns": 16
     }
   ],
-  "total_enemy_count": 10,
+  "total_enemy_count": 0,
   "enemies": {
     "skeleton": 20
   }

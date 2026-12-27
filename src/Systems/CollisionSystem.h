@@ -1,7 +1,8 @@
-#ifndef INC_2DGAMEENGINE_COLLISIONSYSTEM_H
-#define INC_2DGAMEENGINE_COLLISIONSYSTEM_H
+#pragma once
 
+#include "MovementSystem.h"
 #include "../Components/BoxColliderComponent.h"
+#include "../Components/NameComponent.h"
 #include "../Components/SpriteComponent.h"
 #include "../Components/TransformComponent.h"
 #include "../ECS/EntityManager.h"
@@ -77,5 +78,3 @@ class CollisionSystem: public System {
         );
     }
 };
-
-#endif //INC_2DGAMEENGINE_COLLISIONSYSTEM_H
