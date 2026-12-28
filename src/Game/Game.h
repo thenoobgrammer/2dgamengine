@@ -8,6 +8,7 @@
 #include "../Factory/EnemyFactory.h"
 #include "../Factory/ItemFactory.h"
 #include "../Factory/LevelFactory.h"
+#include "../Renderer/Mesh.h"
 #include "../Systems/QuadRenderer.h"
 
 const int FPS = 60;
@@ -26,6 +27,7 @@ private:
     SDL_Window* win;
     SDL_Renderer* renderer;
     QuadRenderer quadRenderer;
+    Mesh meshRenderer;
     SDL_Rect camera;
     Camera camera3D;
 

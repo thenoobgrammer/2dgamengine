@@ -104,7 +104,8 @@ add_executable(2dgameengine src/Main.cpp
         src/Events/MovementEvent.h
         src/Events/ActionEvent.h
         src/Systems/QuadRenderer.h
-        src/Renderer/MeshRenderer.h
+        src/Renderer/Mesh.h
+        src/Renderer/Mesh.cpp
 )
 
 target_compile_definitions(2dgameengine PRIVATE
@@ -128,6 +129,7 @@ if(WIN32)
     )
     add_library(glad libs/glad/glad.c)
     target_include_directories(glad PUBLIC libs)
+    target_link_libraries(grimoire OpenGL::GL)
     target_link_libraries(2dgameengine
             mingw32
             SDL2main
@@ -143,15 +145,16 @@ if(WIN32)
             libs/glad/glad.c
     )
 elseif(APPLE)
-    link_directories(/opt/homebrew/lib)
     add_library(glad libs/glad/glad.c)
-    target_include_directories(glad PUBLIC libs)
+    find_package(OpenGL REQUIRED)
+    link_directories(/opt/homebrew/lib)
+    target_include_directories(glad PUBLIC libs libs/glad)
     target_link_libraries(2dgameengine
             SDL2
             SDL2_image
             SDL2_ttf
-            opengl32
             glad
+            OpenGL::GL
             lua
             jsoncpp
     )
