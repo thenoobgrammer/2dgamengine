@@ -31,6 +31,7 @@ struct SettingsComponent {
         Binding cast = MouseInput{SDL_BUTTON_LEFT};
         Binding interact = KeyInput{SDLK_e};
         Binding viewInventory = KeyInput{SDLK_TAB};
+        Binding collisionBox = KeyInput{SDLK_BACKQUOTE};
 
         SettingsComponent() {};
 };

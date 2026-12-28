@@ -59,6 +59,8 @@ Game::Game() {
   enemyFactory = std::make_unique<EnemyFactory>(registry);
   levelFactory = std::make_unique<LevelFactory>(registry, enemyFactory);
   itemFactory = std::make_unique<ItemFactory>(registry);
+  mapWidth = 5000;
+  mapHeight = 5000;
 }
 
 Game::~Game() = default;
@@ -89,7 +91,7 @@ void Game::Initialize() {
     SDL_WINDOWPOS_CENTERED,
     windowWidth,
     windowHeight,
-    SDL_WINDOW_BORDERLESS);
+    SDL_WINDOW_RESIZABLE);
   if (!win) {
     Logger::Err("SDL_CreateWindow error");
     return;
@@ -150,6 +152,10 @@ void Game::ProcessInput() {
   while (SDL_PollEvent(&event)) {
     if (event.type == SDL_QUIT || event.key.keysym.sym == SDLK_ESCAPE)
       isRunning = false;
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKQUOTE) {
+      debugColliders = !debugColliders;
+      continue;
+    }
     eventBus->Emit<InputEvent>(event);
   }
 }
@@ -182,6 +188,13 @@ void Game::Render() const {
 
   if (debugColliders) {
     registry->GetSystem<CollisionSystem>().RenderCollisionBox(renderer, camera);
+
+    int offsetX = (Game::windowWidth - camera.w) / 2;
+    int offsetY = (Game::windowHeight - camera.h) / 2;
+
+    SDL_Rect border = {offsetX, offsetY, camera.w, camera.h};
+    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    SDL_RenderDrawRect(renderer, &border);
   }
 
   SDL_RenderPresent(renderer);
@@ -257,7 +270,6 @@ void Game::SpawnPlayer() const {
   player.AddComponent<BoxColliderComponent>(32, 60);
   player.AddComponent<SpriteComponent>("", 32, 60, 2);
   player.AddComponent<TagComponent>(Tag::Player);
-  // player.AddComponent<AnimationComponent>(1, 1, 10, true);
   player.AddComponent<InputComponent>();
   player.AddComponent<SettingsComponent>();
   player.AddComponent<CameraFollowComponent>();

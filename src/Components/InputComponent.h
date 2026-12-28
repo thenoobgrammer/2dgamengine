@@ -2,7 +2,7 @@
 
 #include <unordered_set>
 
-enum class Action { MoveUp, MoveRight, MoveDown, MoveLeft, Motion, Cast, Interact, ViewInventory };
+enum class Action { MoveUp, MoveRight, MoveDown, MoveLeft, Motion, Cast, Interact, ViewInventory, CollisionBox };
 
 inline std::ostream& operator<<(std::ostream& os, Action a) {
     switch (a) {
@@ -13,6 +13,7 @@ inline std::ostream& operator<<(std::ostream& os, Action a) {
         case Action::Cast:          return os << "Cast";
         case Action::Interact:      return os << "Interact";
         case Action::ViewInventory: return os << "ViewInventory";
+        case Action::CollisionBox:  return os << "CollisionBox";
     }
     return os << "Unknown";
 }

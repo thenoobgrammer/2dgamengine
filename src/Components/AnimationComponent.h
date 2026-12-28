@@ -21,5 +21,4 @@ struct AnimationComponent {
     }
 };
 
-
 #endif

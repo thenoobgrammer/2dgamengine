@@ -75,6 +75,7 @@ class InputControlSystem : public System {
             if (b == s.cast)          return Action::Cast;
             if (b == s.interact)      return Action::Interact;
             if (b == s.viewInventory) return Action::ViewInventory;
+            if (b == s.collisionBox) return Action::CollisionBox;
             return std::nullopt;
         }
 
