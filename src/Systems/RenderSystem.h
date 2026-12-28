@@ -35,7 +35,7 @@ class RenderSystem: public System{
             std::sort(renderableEntities.begin(), renderableEntities.end(), [](const RenderableEntity& a, const RenderableEntity& b) {
                 return a.sprite.zIndex < b.sprite.zIndex;
             });
-            Logger::Log("entities: " + std::to_string(renderableEntities.size()));
+
             for (auto entity: renderableEntities) {
                 const auto transform = entity.transform;
                 const auto sprite = entity.sprite;

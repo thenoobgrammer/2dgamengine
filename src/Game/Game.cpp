@@ -118,6 +118,8 @@ void Game::Initialize() {
   camera.y = 0;
   camera.w = windowWidth;
   camera.h = windowHeight;
+  camera3D.position = glm::vec3(0.0f, 0.0f, 3.0f);
+  camera3D.target = glm::vec3(0);
 }
 
 void Game::LoadAssets() const {
@@ -209,6 +211,10 @@ void Game::Render() const {
   glClearColor(21 / 255.0f, 21 / 255.0f, 21 / 255.0f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 
+  glm::mat4 view = glm::lookAt(camera3D.position, camera3D.target, glm::vec3(0, 1, 0));
+  glm::mat4 projection = glm::perspective(glm::radians(45.0f),
+      (float)windowWidth / windowHeight, 0.1f, 100.0f);
+
   registry->GetSystem<RenderSystem>().Update(quadRenderer, assetStore, camera);
   // Logger::Log("GL error: " + std::to_string(glGetError()));
   // text and collision boxes come back later
@@ -233,7 +239,6 @@ void Game::Setup() {
 
 void Game::SpawnEntities(const int level) const {
   SpawnPlayer();
-  // SpawnUI();
 }
 
 void Game::Update() {
@@ -269,7 +274,7 @@ void Game::Update() {
   registry->GetSystem<AnimationSystem>().Update(deltaTime);
   registry->GetSystem<CollisionSystem>().Update(eventBus);
   registry->GetSystem<ProjectileEmitSystem>().Update(registry);
-  registry->GetSystem<CameraMovementSystem>().Update(camera);
+  registry->GetSystem<CameraMovementSystem>().Update(camera3D);
   registry->GetSystem<HealthSystem>().Update();
   registry->GetSystem<AISystem>().Update();
   registry->GetSystem<MouseTrackingSystem>().Update();
@@ -293,69 +298,4 @@ void Game::SpawnPlayer() const {
   player.AddComponent<ProjectileEmitterComponent>(glm::vec2(0), 0, 10000);
   player.AddComponent<MouseTrackComponent>();
   player.AddComponent<InventoryComponent>();
-}
-
-void Game::SpawnUI() const {
-  Entity healthIndicator = registry->CreateEntity();
-  healthIndicator.AddComponent<NameComponent>("healthIndicator");
-  healthIndicator.AddComponent<TagComponent>(Tag::UIElement);
-  healthIndicator.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  healthIndicator.AddComponent<TransformComponent>(glm::vec2(30, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  healthIndicator.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity armorIndicator = registry->CreateEntity();
-  armorIndicator.AddComponent<NameComponent>("armorIndicator");
-  armorIndicator.AddComponent<TagComponent>(Tag::UIElement);
-  armorIndicator.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  armorIndicator.AddComponent<TransformComponent>(glm::vec2(30 + 64, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  armorIndicator.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity weaponSlot1 = registry->CreateEntity();
-  weaponSlot1.AddComponent<NameComponent>("weaponSlot1");
-  weaponSlot1.AddComponent<TagComponent>(Tag::UIElement);
-  weaponSlot1.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  weaponSlot1.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 128, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  weaponSlot1.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity weaponSlot2 = registry->CreateEntity();
-  weaponSlot2.AddComponent<NameComponent>("weaponSlot2");
-  weaponSlot2.AddComponent<TagComponent>(Tag::UIElement);
-  weaponSlot2.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  weaponSlot2.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 64, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  weaponSlot2.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity attackSlot1 = registry->CreateEntity();
-  attackSlot1.AddComponent<NameComponent>("attackSlot1");
-  attackSlot1.AddComponent<TagComponent>(Tag::UIElement);
-  attackSlot1.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  attackSlot1.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 + 64, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  attackSlot1.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity attackSlot2 = registry->CreateEntity();
-  attackSlot2.AddComponent<NameComponent>("attackSlot2");
-  attackSlot2.AddComponent<TagComponent>(Tag::UIElement);
-  attackSlot2.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  attackSlot2.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 + 128, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  attackSlot2.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity attackSlot3 = registry->CreateEntity();
-  attackSlot3.AddComponent<NameComponent>("attackSlot3");
-  attackSlot3.AddComponent<TagComponent>(Tag::UIElement);
-  attackSlot3.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  attackSlot3.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 + 192, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  attackSlot3.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity specialAttackGauger = registry->CreateEntity();
-  specialAttackGauger.AddComponent<NameComponent>("specialAttackGauger");
-  specialAttackGauger.AddComponent<TagComponent>(Tag::UIElement);
-  specialAttackGauger.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  specialAttackGauger.AddComponent<TransformComponent>(glm::vec2(windowWidth - 64 - 30, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  specialAttackGauger.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
-
-  Entity itemBags = registry->CreateEntity();
-  itemBags.AddComponent<NameComponent>("itemBags");
-  itemBags.AddComponent<TagComponent>(Tag::UIElement);
-  itemBags.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  itemBags.AddComponent<TransformComponent>(glm::vec2(windowWidth - 64 - 30, 30), glm::vec2(1.0, 1.0), 0.0);
-  itemBags.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
 }

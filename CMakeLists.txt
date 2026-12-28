@@ -104,6 +104,7 @@ add_executable(2dgameengine src/Main.cpp
         src/Events/MovementEvent.h
         src/Events/ActionEvent.h
         src/Systems/QuadRenderer.h
+        src/Renderer/MeshRenderer.h
 )
 
 target_compile_definitions(2dgameengine PRIVATE

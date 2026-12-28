@@ -1,5 +1,4 @@
-#ifndef INC_2DGAMEENGINE_GAME_H
-#define INC_2DGAMEENGINE_GAME_H
+#pragma once
 
 #include <SDL.h>
 
@@ -14,6 +13,11 @@
 const int FPS = 60;
 const int MILLISECONDS_PER_FRAME = 1000 / FPS;
 
+struct Camera {
+    glm::vec3 position;
+    glm::vec3 target;
+};
+
 class Game {
 private:
     bool isRunning;
@@ -21,8 +25,9 @@ private:
     int msPreviousFrame = 0;
     SDL_Window* win;
     SDL_Renderer* renderer;
-    SDL_Rect camera;
     QuadRenderer quadRenderer;
+    SDL_Rect camera;
+    Camera camera3D;
 
     std::unique_ptr<Registry> registry;
     std::unique_ptr<AssetStore> assetStore;
@@ -58,5 +63,3 @@ public:
     static int mouseX;
     static int mouseY;
 };
-
-#endif //INC_2DGAMEENGINE_GAME_H

@@ -18,6 +18,7 @@ public:
             uniform vec2 uvPosition;
             uniform vec2 uvSize;
             uniform float angle;
+            uniform mat4 view;
             uniform mat4 projection;
             out vec2 uv;
             void main() {
@@ -28,7 +29,7 @@ public:
                 vec2 rotated = vec2(p.x * cos(angle) - p.y * sin(angle),
                                     p.x * sin(angle) + p.y * cos(angle));
 
-                gl_Position = projection * vec4(position + size * 0.5 + rotated, 0.0, 1.0);
+                gl_Position = projection * view * vec4(position + size * 0.5 + rotated, 0.0, 1.0);
                 uv = uvPosition + corner * uvSize;
             }
         )";
@@ -80,7 +81,6 @@ public:
         glUniform2f(glGetUniformLocation(program, "uvSize"), (float)src.w / texW, (float)src.h / texH);
         glUniform1f(glGetUniformLocation(program, "angle"), glm::radians(degrees));
         glUniform1i(glGetUniformLocation(program, "useTexture"), texture != 0);
-
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     }
 
