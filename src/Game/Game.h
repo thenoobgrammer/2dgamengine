@@ -9,6 +9,7 @@
 #include "../Factory/EnemyFactory.h"
 #include "../Factory/ItemFactory.h"
 #include "../Factory/LevelFactory.h"
+#include "../Systems/QuadRenderer.h"
 
 const int FPS = 60;
 const int MILLISECONDS_PER_FRAME = 1000 / FPS;
@@ -21,6 +22,7 @@ private:
     SDL_Window* win;
     SDL_Renderer* renderer;
     SDL_Rect camera;
+    QuadRenderer quadRenderer;
 
     std::unique_ptr<Registry> registry;
     std::unique_ptr<AssetStore> assetStore;

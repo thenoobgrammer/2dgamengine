@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
 project(2dgameengine)
 
+enable_language(C)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -101,6 +103,7 @@ add_executable(2dgameengine src/Main.cpp
         src/Events/InputEvent.h
         src/Events/MovementEvent.h
         src/Events/ActionEvent.h
+        src/Systems/QuadRenderer.h
 )
 
 target_compile_definitions(2dgameengine PRIVATE
@@ -122,22 +125,36 @@ if(WIN32)
             "C:/Users/tonyo/scoop/apps/mingw/current/bin/libstdc++-6.dll"
             $<TARGET_FILE_DIR:2dgameengine>
     )
+    add_library(glad libs/glad/glad.c)
+    target_include_directories(glad PUBLIC libs)
     target_link_libraries(2dgameengine
             mingw32
             SDL2main
             SDL2
             SDL2_image
             SDL2_ttf
+            opengl32
+            glad
             ${CMAKE_SOURCE_DIR}/libs/lua/liblua54.a
             ${CMAKE_SOURCE_DIR}/libs/jsoncpp/libjsoncpp_static.a
     )
+    target_sources(2dgameengine PRIVATE
+            libs/glad/glad.c
+    )
 elseif(APPLE)
     link_directories(/opt/homebrew/lib)
+    add_library(glad libs/glad/glad.c)
+    target_include_directories(glad PUBLIC libs)
     target_link_libraries(2dgameengine
             SDL2
             SDL2_image
             SDL2_ttf
+            opengl32
+            glad
             lua
             jsoncpp
+    )
+    target_sources(2dgameengine PRIVATE
+            libs/glad/glad.c
     )
 endif()

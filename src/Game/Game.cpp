@@ -91,11 +91,18 @@ void Game::Initialize() {
     SDL_WINDOWPOS_CENTERED,
     windowWidth,
     windowHeight,
-    SDL_WINDOW_RESIZABLE);
+    SDL_WINDOW_OPENGL);
   if (!win) {
     Logger::Err("SDL_CreateWindow error");
     return;
   }
+
+  SDL_GLContext context = SDL_GL_CreateContext(win);
+  if (!context) {
+    Logger::Err("SDL_GL_CreateContext error");
+  }
+  gladLoadGLLoader(SDL_GL_GetProcAddress);
+  quadRenderer.Init(windowWidth, windowHeight);
 
   renderer = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED);
   if (!renderer) {
@@ -114,13 +121,14 @@ void Game::Initialize() {
 }
 
 void Game::LoadAssets() const {
-  assetStore->LoadTexture(renderer, "player-image", ASSETS + "assets/images/TX Player.png");
-  assetStore->LoadTexture(renderer, "chopper-image", ASSETS + "assets/images/chopper-spritesheet.png");
-  assetStore->LoadTexture(renderer, "tank", ASSETS + "assets/images/tank-panther-right.png");
-  assetStore->LoadTexture(renderer, "truck", ASSETS + "assets/images/truck-ford-right.png");
-  assetStore->LoadTexture(renderer, "radar-image", ASSETS + "assets/images/radar.png");
-  assetStore->LoadTexture(renderer, "tilemap-image", ASSETS + "assets/tilemaps/jungle.png");
+  // assetStore->LoadTexture(renderer, "player-image", ASSETS + "assets/images/TX Player.png");
+  // assetStore->LoadTexture(renderer, "chopper-image", ASSETS + "assets/images/chopper-spritesheet.png");
+  // assetStore->LoadTexture(renderer, "tank", ASSETS + "assets/images/tank-panther-right.png");
+  // assetStore->LoadTexture(renderer, "truck", ASSETS + "assets/images/truck-ford-right.png");
+  // assetStore->LoadTexture(renderer, "radar-image", ASSETS + "assets/images/radar.png");
+  // assetStore->LoadTexture(renderer, "tilemap-image", ASSETS + "assets/tilemaps/jungle.png");
   assetStore->LoadTexture(renderer, "bullet-image", ASSETS + "assets/images/bullet.png");
+  assetStore->LoadTextureGL("bullet-image", ASSETS + "assets/images/bullet.png");
 }
 
 void Game::LoadFonts() const {
@@ -180,24 +188,32 @@ void Game::RegisterSystems() const {
 }
 
 void Game::Render() const {
-  SDL_SetRenderDrawColor(renderer, 21, 21, 21, 255);
-  SDL_RenderClear(renderer);
+  // SDL_SetRenderDrawColor(renderer, 21, 21, 21, 255);
+  // SDL_RenderClear(renderer);
+  //
+  // registry->GetSystem<RenderSystem>().Update(quadRenderer, assetStore, camera);
+  // registry->GetSystem<RenderTextSystem>().Update(renderer, assetStore);
+  //
+  // if (debugColliders) {
+  //   registry->GetSystem<CollisionSystem>().RenderCollisionBox(renderer, camera);
+  //
+  //   int offsetX = (windowWidth - camera.w) / 2;
+  //   int offsetY = (windowHeight - camera.h) / 2;
+  //
+  //   SDL_Rect border = {offsetX, offsetY, camera.w, camera.h};
+  //   SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+  //   SDL_RenderDrawRect(renderer, &border);
+  // }
+  //
+  // SDL_RenderPresent(renderer);
+  glClearColor(21 / 255.0f, 21 / 255.0f, 21 / 255.0f, 1.0f);
+  glClear(GL_COLOR_BUFFER_BIT);
 
-  registry->GetSystem<RenderSystem>().Update(renderer, assetStore, camera);
-  registry->GetSystem<RenderTextSystem>().Update(renderer, assetStore);
+  registry->GetSystem<RenderSystem>().Update(quadRenderer, assetStore, camera);
+  // Logger::Log("GL error: " + std::to_string(glGetError()));
+  // text and collision boxes come back later
 
-  if (debugColliders) {
-    registry->GetSystem<CollisionSystem>().RenderCollisionBox(renderer, camera);
-
-    int offsetX = (Game::windowWidth - camera.w) / 2;
-    int offsetY = (Game::windowHeight - camera.h) / 2;
-
-    SDL_Rect border = {offsetX, offsetY, camera.w, camera.h};
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-    SDL_RenderDrawRect(renderer, &border);
-  }
-
-  SDL_RenderPresent(renderer);
+  SDL_GL_SwapWindow(win);
 }
 
 void Game::Run() {
@@ -268,6 +284,7 @@ void Game::SpawnPlayer() const {
   player.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 32, windowHeight/2-60), glm::vec2(1.0, 1.0), 0.0);
   player.AddComponent<RigidBodyComponent>(glm::vec2(0), glm::vec2(0), glm::vec2(200.0));
   player.AddComponent<BoxColliderComponent>(32, 60);
+  // player.AddComponent<BoxColliderComponent>(32, 60, 20);
   player.AddComponent<SpriteComponent>("", 32, 60, 2);
   player.AddComponent<TagComponent>(Tag::Player);
   player.AddComponent<InputComponent>();
