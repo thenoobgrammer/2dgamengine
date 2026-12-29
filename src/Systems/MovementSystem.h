@@ -75,7 +75,6 @@ public:
 
             glm::vec3 direction(0);
             if (entity.HasComponent<PlayerComponent>()) {
-                Logger::Log("we are in the movement system");
                 if (input.heldActions.count(Action::MoveUp)) direction.z -= 1.0;
                 else if (input.heldActions.count(Action::MoveDown)) direction.z += 1.0;
                 else if (input.heldActions.count(Action::MoveLeft)) direction.x -= 1.0;

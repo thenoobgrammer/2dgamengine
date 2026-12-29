@@ -1,6 +1,7 @@
 #pragma once
 
 #include <unordered_set>
+#include <fstream>
 
 enum class Action { MoveUp, MoveRight, MoveDown, MoveLeft, Motion, Cast, Interact, ViewInventory, CollisionBox };
 

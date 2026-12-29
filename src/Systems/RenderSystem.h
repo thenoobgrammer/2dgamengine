@@ -8,7 +8,7 @@
 #include "../Components/SpriteComponent.h"
 #include "../Components/TransformComponent.h"
 #include "../ECS/EntityManager.h"
-#include "QuadRenderer.h"
+#include "../Renderer/QuadRenderer.h"
 
 
 class RenderSystem: public System{
@@ -40,8 +40,8 @@ class RenderSystem: public System{
                 const auto transform = entity.transform;
                 const auto sprite = entity.sprite;
 
-                const int offsetX = (Game::windowWidth - camera.w) / 2;
-                const int offsetY = (Game::windowHeight - camera.h) / 2;
+                const int offsetX = (DEFAULT_WINDOW_WIDTH - camera.w) / 2;
+                const int offsetY = (DEFAULT_WINDOW_HEIGHT - camera.h) / 2;
                 
                 quadRenderer.Draw(
                     assetStore->GetTextureGL(sprite.assetId),

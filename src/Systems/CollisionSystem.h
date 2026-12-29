@@ -58,8 +58,8 @@ class CollisionSystem: public System {
                 auto& collider = entity.GetComponent<BoxColliderComponent>();
                 auto& transform = entity.GetComponent<TransformComponent>();
 
-                const int cameraOffsetX = (Game::windowWidth - camera.w) / 2;
-                const int cameraOffsetY = (Game::windowHeight - camera.h) / 2;
+                const int cameraOffsetX = (DEFAULT_WINDOW_WIDTH - camera.w) / 2;
+                const int cameraOffsetY = (DEFAULT_WINDOW_HEIGHT - camera.h) / 2;
 
                 SDL_Rect collisionBox = {
                     static_cast<int>(transform.position.x + collider.offset.x - camera.x + cameraOffsetX),

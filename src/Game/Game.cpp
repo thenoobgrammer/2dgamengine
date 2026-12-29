@@ -1,5 +1,3 @@
-#include <fstream>
-#include <iostream>
 #include <SDL.h>
 #include <glm/glm.hpp>
 
@@ -36,13 +34,15 @@
 
 #include <string>
 
+#include "../Components/MeshComponent.h"
 #include "../Factory/ItemFactory.h"
+#include "../Factory/MeshFactory.h"
 #include "../Systems/LootSystem.h"
+#include "../Systems/MeshRenderingSystem.h"
 #include "../Systems/MouseControlSystem.h"
+#include "../tools/FileManager.h"
 
 struct SettingsComponent;
-int Game::windowWidth;
-int Game::windowHeight;
 int Game::mapWidth;
 int Game::mapHeight;
 int Game::mouseX;
@@ -59,6 +59,7 @@ Game::Game() {
   enemyFactory = std::make_unique<EnemyFactory>(registry);
   levelFactory = std::make_unique<LevelFactory>(registry, enemyFactory);
   itemFactory = std::make_unique<ItemFactory>(registry);
+  meshFactory = std::make_unique<MeshFactory>();
   mapWidth = 5000;
   mapHeight = 5000;
 }
@@ -67,204 +68,49 @@ Game::~Game() = default;
 
 void Game::Destroy() const {
   SDL_DestroyWindow(win);
-  SDL_DestroyRenderer(renderer);
+  SDL_GL_DeleteContext(context);
   SDL_Quit();
 }
 
-GLuint CreateMeshProgram() {
-  const char* vertexCode = R"(
-        #version 330 core
-        layout (location = 0) in vec3 vertex;
-        uniform mat4 model;
-        uniform mat4 view;
-        uniform mat4 projection;
-        void main() {
-            gl_Position = projection * view * model * vec4(vertex, 1.0);
-        }
-    )";
-
-  const char* fragmentCode = R"(
-        #version 330 core
-        out vec4 color;
-        uniform vec3 objectColor;
-        void main() {
-            color = vec4(objectColor, 1.0);
-        }
-    )";
-
-  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  glShaderSource(vertexShader, 1, &vertexCode, nullptr);
-  glCompileShader(vertexShader);
-
-  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(fragmentShader, 1, &fragmentCode, nullptr);
-  glCompileShader(fragmentShader);
-
-  GLuint program = glCreateProgram();
-  glAttachShader(program, vertexShader);
-  glAttachShader(program, fragmentShader);
-  glLinkProgram(program);
-
-  int linked;
-  glGetProgramiv(program, GL_LINK_STATUS, &linked);
-  Logger::Log("mesh shader linked=" + std::to_string(linked));
-
-  return program;
-}
 
 void Game::Initialize() {
-  if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
-    Logger::Log("SDL_Init error");
-    return;
-  }
+  // creates a sdl window + attaches opengl context to it
+  createContextWindow();
 
-  if (TTF_Init() != 0) {
-    Logger::Err("Failed to initialize SDL_ttf: " + std::string(TTF_GetError()));
-  }
-
-  SDL_DisplayMode displayMode;
-  SDL_GetCurrentDisplayMode(0, &displayMode);
-  windowWidth = 1280;//displayMode.w;
-  windowHeight = 720;//displayMode.h;
-
-  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
-  SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-  SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
-
-  win = SDL_CreateWindow(
-    "2d Game Engine",
-    SDL_WINDOWPOS_CENTERED,
-    SDL_WINDOWPOS_CENTERED,
-    windowWidth,
-    windowHeight,
-    SDL_WINDOW_OPENGL);
-  if (!win) {
-    Logger::Err("SDL_CreateWindow error");
-    return;
-  }
-
-  SDL_GLContext context = SDL_GL_CreateContext(win);
-  if (!context) {
-    Logger::Err("SDL_GL_CreateContext error");
-  }
-  // glad loads
+  // load glad
   gladLoadGLLoader(SDL_GL_GetProcAddress);
-  quadRenderer.Init(windowWidth, windowHeight);
 
-  renderer = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED);
-  if (!renderer) {
-    Logger::Err("SDL_CreateRenderer error");
-  }
+  // create the mesh program
+  createMeshProgram();
 
-  // SDL_SetWindowFullscreen(win, SDL_WINDOW_FULLSCREEN | SDL_RENDERER_PRESENTVSYNC);
-  SDL_SetWindowSize(win, windowWidth, windowHeight);
+  // initialize camera position
+  initializeCamera();
+
+  // initialize renderer
+  renderer = std::make_unique<MeshRenderer>(std::vector<Vertex>{}, std::vector<unsigned int>{});
+
   isRunning = true;
-
-  meshProgram = CreateMeshProgram();
-
-  std::vector<Vertex> vertices = {
-    {{-5.0f, 0.0f, -5.0f}},   // 0
-    {{ 5.0f, 0.0f, -5.0f}},   // 1
-    {{ 5.0f, 0.0f,  5.0f}},   // 2
-    {{-5.0f, 0.0f,  5.0f}}    // 3
-  };
-
-  std::vector<unsigned int> indices = {
-    0, 1, 2,   // first triangle
-    0, 2, 3    // second triangle
-  };
-
-  std::vector<Vertex> verticesB = {
-    {{-0.5f, -0.5f, -0.5f}},   // 0
-    {{-0.5f,  0.5f, -0.5f}},   // 1
-    {{ 0.5f,  0.5f, -0.5f}},   // 2
-    {{ 0.5f, -0.5f, -0.5f}},   // 3
-
-    {{-0.5f, -0.5f,  0.5f}},   // 4
-    {{-0.5f,  0.5f,  0.5f}},   // 5
-    {{ 0.5f,  0.5f,  0.5f}},   // 6
-    {{ 0.5f, -0.5f,  0.5f}}    // 7
-  };
-
-  std::vector<unsigned int> indicesB = {
-    0, 1, 2,
-    0, 2, 3,
-    0, 1, 4,
-    0, 4, 5,
-    0, 3, 4,
-    0, 3, 7,
-    1, 2, 5,
-    1, 2, 6,
-    2, 3, 6,
-    2, 3, 7,
-    4, 5, 6,
-    4, 6, 7
-  };
-
-  ground = std::make_unique<Mesh>(vertices, indices);
-  player = std::make_unique<Mesh>(verticesB, indicesB);
-
-  // initialize the camera with the entire screen area
-  camera.x = 0;
-  camera.y = 0;
-  camera.w = windowWidth;
-  camera.h = windowHeight;
-  camera3D.position = glm::vec3(0.0f, 8.0f, 12.0f);
-  camera3D.target = glm::vec3(0);
 }
 
-void Game::LoadAssets() const {
-  // assetStore->LoadTexture(renderer, "player-image", ASSETS + "assets/images/TX Player.png");
-  // assetStore->LoadTexture(renderer, "chopper-image", ASSETS + "assets/images/chopper-spritesheet.png");
-  // assetStore->LoadTexture(renderer, "tank", ASSETS + "assets/images/tank-panther-right.png");
-  // assetStore->LoadTexture(renderer, "truck", ASSETS + "assets/images/truck-ford-right.png");
-  // assetStore->LoadTexture(renderer, "radar-image", ASSETS + "assets/images/radar.png");
-  // assetStore->LoadTexture(renderer, "tilemap-image", ASSETS + "assets/tilemaps/jungle.png");
-  assetStore->LoadTexture(renderer, "bullet-image", ASSETS + "assets/images/bullet.png");
-  assetStore->LoadTextureGL("bullet-image", ASSETS + "assets/images/bullet.png");
-}
-
-void Game::LoadFonts() const {
-  assetStore->LoadFont("damage-font", ASSETS + "assets/fonts/charriot.ttf", 14);
-}
-
-void Game::LoadLevel(const int level) const {
-  // RegisterSystems();
-  LoadAssets();
-  LoadFonts();
-  levelFactory->LoadLevel(level);
-  SpawnEntities(level);
-}
-
-void Game::LoadSandbox() const {
-  LoadAssets();
-  SpawnPlayer();
-
-  Entity box = registry->CreateEntity();
-  box.AddComponent<TransformComponent>(glm::vec3(50, 0, 0));
-  box.AddComponent<BoxColliderComponent>(50, windowHeight);
-  box.AddComponent<SpriteComponent>("", 32, windowHeight, 2);
-  box.AddComponent<NameComponent>("Left wall");
-  box.AddComponent<TagComponent>(Tag::Obstacle);
-}
-
-void Game::ProcessInput() {
-  SDL_Event event;
-  while (SDL_PollEvent(&event)) {
-    if (event.type == SDL_QUIT || event.key.keysym.sym == SDLK_ESCAPE)
-      isRunning = false;
-    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKQUOTE) {
-      debugColliders = !debugColliders;
-      continue;
-    }
-    eventBus->Emit<InputEvent>(event);
+void Game::Run() {
+  RegisterSystems();
+  LoadSandbox();
+  while (isRunning) {
+    ProcessInput();
+    Update();
+    Render();
   }
+}
+void Game::LoadSandbox() const {
+  ground();
+  player();
+  wall();
 }
 
 void Game::RegisterSystems() const {
   registry->AddSystem<MovementSystem>();
   registry->AddSystem<RenderSystem>();
+  registry->AddSystem<MeshRenderingSystem>();
   registry->AddSystem<AnimationSystem>();
   registry->AddSystem<CollisionSystem>();
   registry->AddSystem<DamageSystem>();
@@ -281,53 +127,17 @@ void Game::RegisterSystems() const {
   registry->AddSystem<ScannerSystem>();
 }
 
-void Game::Render() const {
-  glClearColor(21 / 255.0f, 21 / 255.0f, 21 / 255.0f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-  glm::mat4 view = glm::lookAt(camera3D.position, camera3D.target, glm::vec3(0, 1, 0));
-  glm::mat4 projection = glm::perspective(glm::radians(45.0f),
-      (float)windowWidth / windowHeight, 0.1f, 100.0f);
-
-  glEnable(GL_DEPTH_TEST);
-  glUseProgram(meshProgram);
-  glUniformMatrix4fv(glGetUniformLocation(meshProgram, "view"), 1, GL_FALSE, glm::value_ptr(view));
-  glUniformMatrix4fv(glGetUniformLocation(meshProgram, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-
-  GLint colorLocation = glGetUniformLocation(meshProgram, "objectColor");
-  GLint modelLocation = glGetUniformLocation(meshProgram, "model");
-  glm::mat4 groundModel = glm::mat4(1.0f);
-  glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(groundModel));
-  glUniform3f(colorLocation, 0.3f, 0.6f, 0.3f);
-  ground->Draw();
-
-  glm::mat4 playerModel = glm::translate(glm::mat4(1.0f), playerPosition);
-  glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(playerModel));
-  glUniform3f(colorLocation, 0.8f, 0.2f, 0.2f);
-  player->Draw();
-
-  glDisable(GL_DEPTH_TEST);
-
-  // registry->GetSystem<RenderSystem>().Update(quadRenderer, assetStore, camera);
-  SDL_GL_SwapWindow(win);
-}
-
-void Game::Run() {
-  RegisterSystems();
-  Setup();
-  while (isRunning) {
-    ProcessInput();
-    Update();
-    Render();
+void Game::ProcessInput() {
+  SDL_Event event;
+  while (SDL_PollEvent(&event)) {
+    if (event.type == SDL_QUIT || event.key.keysym.sym == SDLK_ESCAPE)
+      isRunning = false;
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKQUOTE) {
+      debugColliders = !debugColliders;
+      continue;
+    }
+    eventBus->Emit<InputEvent>(event);
   }
-}
-
-void Game::Setup() {
-  LoadSandbox();
-}
-
-void Game::SpawnEntities(const int level) const {
-  SpawnPlayer();
 }
 
 void Game::Update() {
@@ -371,14 +181,21 @@ void Game::Update() {
   registry->GetSystem<ScannerSystem>().Update(registry, eventBus);
 }
 
-void Game::SpawnPlayer() const {
+
+void Game::Render() const {
+  registry->GetSystem<MeshRenderingSystem>().Update(renderer.get(), meshProgram, camera);
+  SDL_GL_SwapWindow(win);
+}
+
+void Game::player() const {
+  MeshData meshData = meshFactory->CreateCube();
   Entity player = registry->CreateEntity();
   player.AddComponent<PlayerComponent>();
   player.AddComponent<NameComponent>("player");
-  player.AddComponent<TransformComponent>(glm::vec3(windowWidth/2 - 32, 0, windowHeight/2-60), glm::vec3(1.0, 0, 1.0), 0.0);
+  player.AddComponent<TransformComponent>(glm::vec3(0.0f, 0.5f, 0.0f), glm::vec3(1), 0.0);
   player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(200.0, 0, 200.0));
   player.AddComponent<BoxColliderComponent>(32, 60);
-  // player.AddComponent<BoxColliderComponent>(32, 60, 20);
+  player.AddComponent<MeshComponent>(meshData.vertices, meshData.indices ,glm::vec3(255, 0, 0));
   player.AddComponent<SpriteComponent>("", 32, 60, 2);
   player.AddComponent<TagComponent>(Tag::Player);
   player.AddComponent<InputComponent>();
@@ -387,4 +204,101 @@ void Game::SpawnPlayer() const {
   player.AddComponent<ProjectileEmitterComponent>(glm::vec3(0), 0, 10000);
   player.AddComponent<MouseTrackComponent>();
   player.AddComponent<InventoryComponent>();
+}
+
+void Game::ground() const {
+  MeshData meshData = meshFactory->CreatePlane();
+  Entity ground = registry->CreateEntity();
+  ground.AddComponent<MeshComponent>(meshData.vertices, meshData.indices ,glm::vec3(0, 0, 255));
+  ground.AddComponent<TransformComponent>(glm::vec3(0), glm::vec3(1, 2, 6));
+}
+
+void Game::wall() const {
+  MeshData meshData = meshFactory->CreateCube();
+  Entity wall = registry->CreateEntity();
+  wall.AddComponent<TransformComponent>(glm::vec3(-5.0f, 0.5f, 0.0f), glm::vec3(1, 2, 6));
+  wall.AddComponent<MeshComponent>(meshData.vertices, meshData.indices);
+  wall.AddComponent<BoxColliderComponent>(50, DEFAULT_WINDOW_HEIGHT);
+  wall.AddComponent<SpriteComponent>("", 32, DEFAULT_WINDOW_HEIGHT, 2);
+  wall.AddComponent<NameComponent>("Left wall");
+  wall.AddComponent<TagComponent>(Tag::Obstacle);
+}
+
+void Game::createMeshProgram() {
+  const char* vertexSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.vert").c_str();
+  const char* fragmentSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.frag").c_str();
+
+  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  glShaderSource(vertexShader, 1, &vertexSource, nullptr);
+  glCompileShader(vertexShader);
+
+  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+  glShaderSource(fragmentShader, 1, &fragmentSource, nullptr);
+  glCompileShader(fragmentShader);
+
+  GLuint program = glCreateProgram();
+  glAttachShader(program, vertexShader);
+  glAttachShader(program, fragmentShader);
+  glLinkProgram(program);
+
+  int linked;
+  glGetProgramiv(program, GL_LINK_STATUS, &linked);
+  Logger::Log("mesh shader linked=" + std::to_string(linked));
+
+  meshProgram = program;
+}
+
+void Game::createContextWindow() {
+  if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
+    Logger::Log("SDL_Init error");
+    return;
+  }
+
+  if (TTF_Init() != 0) {
+    Logger::Err("Failed to initialize SDL_ttf: " + std::string(TTF_GetError()));
+  }
+
+  SDL_DisplayMode displayMode;
+  SDL_GetCurrentDisplayMode(0, &displayMode);
+
+  // for mac os
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+
+  // define the sdl window
+  win = SDL_CreateWindow(
+    GAME_TITLE,
+    SDL_WINDOWPOS_CENTERED,
+    SDL_WINDOWPOS_CENTERED,
+    DEFAULT_WINDOW_WIDTH,
+    DEFAULT_WINDOW_HEIGHT,
+    SDL_WINDOW_OPENGL);
+  if (!win) {
+    Logger::Err("SDL_CreateWindow error");
+    return;
+  }
+
+  // set window size
+  SDL_SetWindowSize(win, DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT);
+
+  // attaches opengl context to our window
+  context = SDL_GL_CreateContext(win);
+  if (!context) {
+    Logger::Err("SDL_GL_CreateContext error");
+  }
+}
+
+void Game::initializeCamera() {
+  camera.position = glm::vec3(0.0f, 8.0f, 12.0f);
+  camera.target = glm::vec3(0);
+}
+
+void Game::loadAssets() const {
+  assetStore->LoadTextureGL("bullet-image", ASSETS + "assets/images/bullet.png");
+}
+
+void Game::loadFonts() const {
+  assetStore->LoadFont("damage-font", ASSETS + "assets/fonts/charriot.ttf", 14);
 }
