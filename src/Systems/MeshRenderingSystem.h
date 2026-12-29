@@ -30,8 +30,8 @@ public:
         GLint modelLocation = glGetUniformLocation(meshProgram, "model");
 
         for (auto& e : GetSystemEntities()) {
-            auto mesh = e.GetComponent<MeshComponent>();
-            auto transform = e.GetComponent<TransformComponent>();
+            auto& mesh = e.GetComponent<MeshComponent>();
+            auto& transform = e.GetComponent<TransformComponent>();
 
             glm::mat4 model = glm::translate(glm::mat4(1.0f), transform.position);
             model = glm::scale(model, transform.scale);

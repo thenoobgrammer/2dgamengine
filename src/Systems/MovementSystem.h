@@ -21,7 +21,7 @@ public:
 
     void Subscribe(std::unique_ptr<EventBus>& eventBus) {
         eventBus->Subscribe<ActionEvent>(this, &MovementSystem::onMove);
-        eventBus->Subscribe<CollisionEvent>(this, &MovementSystem::onStop);
+        // eventBus->Subscribe<CollisionEvent>(this, &MovementSystem::onStop);
     }
 
     static bool Matches(const Binding& b, SDL_KeyCode key) {
@@ -35,21 +35,20 @@ public:
 
         for (auto entity: GetSystemEntities()) {
             auto& input = entity.GetComponent<InputComponent>();
-            auto& sprite = entity.GetComponent<SpriteComponent>();
+            // auto& sprite = entity.GetComponent<SpriteComponent>();
             auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
 
             // applies movement vectors
-            auto move = [&](Action action, glm::vec3 direction, int row) {
+            auto move = [&](Action action, glm::vec3 direction) {
                 input.heldActions.insert(action);
                 rigidBody.direction = direction;
-                sprite.srcRect.y = sprite.height * row;
             };
 
             switch (ae.action) {
-                case Action::MoveUp: move(ae.action, {0, 0, -1}, 0); break;
-                case Action::MoveRight: move(ae.action, {1, 0, 0}, 1); break;
-                case Action::MoveDown: move(ae.action, {0, 0, 1}, 2); break;
-                case Action::MoveLeft: move(ae.action, {-1, 0, 0}, 3); break;
+                case Action::MoveUp: move(ae.action, {0, 0, -1}); break;
+                case Action::MoveRight: move(ae.action, {1, 0, 0}); break;
+                case Action::MoveDown: move(ae.action, {0, 0, 1}); break;
+                case Action::MoveLeft: move(ae.action, {-1, 0, 0}); break;
                 default: break;
             }
         }
@@ -80,7 +79,7 @@ public:
                 else if (input.heldActions.count(Action::MoveLeft)) direction.x -= 1.0;
                 else if (input.heldActions.count(Action::MoveRight)) direction.x += 1.0;
 
-                if (glm::length(direction) > 0) {
+                if (glm::length(rigidBody.direction) > 0) {
                     rigidBody.velocity = glm::normalize(direction) * glm::length(rigidBody.baseVelocity);
                 } else {
                     rigidBody.velocity = glm::vec3(0);

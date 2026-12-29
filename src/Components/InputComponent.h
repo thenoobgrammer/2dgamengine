@@ -19,6 +19,22 @@ inline std::ostream& operator<<(std::ostream& os, Action a) {
     return os << "Unknown";
 }
 
+// Temp
+std::string ActionToString(Action action) {
+    switch (action) {
+        case Action::MoveUp:        return "MoveUp";
+        case Action::MoveRight:     return "MoveRight";
+        case Action::MoveDown:      return "MoveDown";
+        case Action::MoveLeft:      return "MoveLeft";
+        case Action::Motion:        return "Motion";
+        case Action::Cast:          return "Cast";
+        case Action::Interact:      return "Interact";
+        case Action::ViewInventory: return "ViewInventory";
+        case Action::CollisionBox:  return "CollisionBox";
+    }
+    return "Unknown";
+}
+
 struct InputComponent {
     std::unordered_set<Action> heldActions;
     InputComponent() {}

@@ -193,7 +193,7 @@ void Game::player() const {
   player.AddComponent<PlayerComponent>();
   player.AddComponent<NameComponent>("player");
   player.AddComponent<TransformComponent>(glm::vec3(0.0f, 0.5f, 0.0f), glm::vec3(1), 0.0);
-  player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(200.0, 0, 200.0));
+  player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(5.0, 0, 5.0));
   player.AddComponent<BoxColliderComponent>(32, 60);
   player.AddComponent<MeshComponent>(meshData.vertices, meshData.indices ,glm::vec3(255, 0, 0));
   player.AddComponent<SpriteComponent>("", 32, 60, 2);
@@ -225,15 +225,18 @@ void Game::wall() const {
 }
 
 void Game::createMeshProgram() {
-  const char* vertexSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.vert").c_str();
-  const char* fragmentSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.frag").c_str();
+  std::string vertexSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.vert");
+  std::string fragmentSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.frag");
+
+  const char* vertexCode = vertexSource.c_str();
+  const char* fragmentCode = fragmentSource.c_str();
 
   GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  glShaderSource(vertexShader, 1, &vertexSource, nullptr);
+  glShaderSource(vertexShader, 1, &vertexCode, nullptr);
   glCompileShader(vertexShader);
 
   GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(fragmentShader, 1, &fragmentSource, nullptr);
+  glShaderSource(fragmentShader, 1, &fragmentCode, nullptr);
   glCompileShader(fragmentShader);
 
   GLuint program = glCreateProgram();
