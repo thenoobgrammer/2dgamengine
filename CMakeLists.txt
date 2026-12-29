@@ -129,7 +129,6 @@ if(WIN32)
     )
     add_library(glad libs/glad/glad.c)
     target_include_directories(glad PUBLIC libs)
-    target_link_libraries(grimoire OpenGL::GL)
     target_link_libraries(2dgameengine
             mingw32
             SDL2main

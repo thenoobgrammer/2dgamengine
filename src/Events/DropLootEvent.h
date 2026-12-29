@@ -8,8 +8,8 @@
 class DropLootEvent: public Event {
     public:
         std::vector<DropItem> inventory;
-        glm::vec2 dropPosition;
-        DropLootEvent(std::vector<DropItem> inventory, glm::vec2 lastPosition) : inventory(std::move(inventory)), dropPosition(lastPosition) {}
+        glm::vec3 dropPosition;
+        DropLootEvent(std::vector<DropItem> inventory, glm::vec3 lastPosition) : inventory(std::move(inventory)), dropPosition(lastPosition) {}
 };
 
 #endif

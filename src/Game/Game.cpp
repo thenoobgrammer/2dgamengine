@@ -71,6 +71,47 @@ void Game::Destroy() const {
   SDL_Quit();
 }
 
+GLuint CreateMeshProgram() {
+  const char* vertexCode = R"(
+        #version 330 core
+        layout (location = 0) in vec3 vertex;
+        uniform mat4 model;
+        uniform mat4 view;
+        uniform mat4 projection;
+        void main() {
+            gl_Position = projection * view * model * vec4(vertex, 1.0);
+        }
+    )";
+
+  const char* fragmentCode = R"(
+        #version 330 core
+        out vec4 color;
+        uniform vec3 objectColor;
+        void main() {
+            color = vec4(objectColor, 1.0);
+        }
+    )";
+
+  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  glShaderSource(vertexShader, 1, &vertexCode, nullptr);
+  glCompileShader(vertexShader);
+
+  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+  glShaderSource(fragmentShader, 1, &fragmentCode, nullptr);
+  glCompileShader(fragmentShader);
+
+  GLuint program = glCreateProgram();
+  glAttachShader(program, vertexShader);
+  glAttachShader(program, fragmentShader);
+  glLinkProgram(program);
+
+  int linked;
+  glGetProgramiv(program, GL_LINK_STATUS, &linked);
+  Logger::Log("mesh shader linked=" + std::to_string(linked));
+
+  return program;
+}
+
 void Game::Initialize() {
   if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
     Logger::Log("SDL_Init error");
@@ -107,6 +148,7 @@ void Game::Initialize() {
   if (!context) {
     Logger::Err("SDL_GL_CreateContext error");
   }
+  // glad loads
   gladLoadGLLoader(SDL_GL_GetProcAddress);
   quadRenderer.Init(windowWidth, windowHeight);
 
@@ -119,12 +161,56 @@ void Game::Initialize() {
   SDL_SetWindowSize(win, windowWidth, windowHeight);
   isRunning = true;
 
+  meshProgram = CreateMeshProgram();
+
+  std::vector<Vertex> vertices = {
+    {{-5.0f, 0.0f, -5.0f}},   // 0
+    {{ 5.0f, 0.0f, -5.0f}},   // 1
+    {{ 5.0f, 0.0f,  5.0f}},   // 2
+    {{-5.0f, 0.0f,  5.0f}}    // 3
+  };
+
+  std::vector<unsigned int> indices = {
+    0, 1, 2,   // first triangle
+    0, 2, 3    // second triangle
+  };
+
+  std::vector<Vertex> verticesB = {
+    {{-0.5f, -0.5f, -0.5f}},   // 0
+    {{-0.5f,  0.5f, -0.5f}},   // 1
+    {{ 0.5f,  0.5f, -0.5f}},   // 2
+    {{ 0.5f, -0.5f, -0.5f}},   // 3
+
+    {{-0.5f, -0.5f,  0.5f}},   // 4
+    {{-0.5f,  0.5f,  0.5f}},   // 5
+    {{ 0.5f,  0.5f,  0.5f}},   // 6
+    {{ 0.5f, -0.5f,  0.5f}}    // 7
+  };
+
+  std::vector<unsigned int> indicesB = {
+    0, 1, 2,
+    0, 2, 3,
+    0, 1, 4,
+    0, 4, 5,
+    0, 3, 4,
+    0, 3, 7,
+    1, 2, 5,
+    1, 2, 6,
+    2, 3, 6,
+    2, 3, 7,
+    4, 5, 6,
+    4, 6, 7
+  };
+
+  ground = std::make_unique<Mesh>(vertices, indices);
+  player = std::make_unique<Mesh>(verticesB, indicesB);
+
   // initialize the camera with the entire screen area
   camera.x = 0;
   camera.y = 0;
   camera.w = windowWidth;
   camera.h = windowHeight;
-  camera3D.position = glm::vec3(0.0f, 0.0f, 3.0f);
+  camera3D.position = glm::vec3(0.0f, 8.0f, 12.0f);
   camera3D.target = glm::vec3(0);
 }
 
@@ -156,7 +242,7 @@ void Game::LoadSandbox() const {
   SpawnPlayer();
 
   Entity box = registry->CreateEntity();
-  box.AddComponent<TransformComponent>(glm::vec2(50, 0));
+  box.AddComponent<TransformComponent>(glm::vec3(50, 0, 0));
   box.AddComponent<BoxColliderComponent>(50, windowHeight);
   box.AddComponent<SpriteComponent>("", 32, windowHeight, 2);
   box.AddComponent<NameComponent>("Left wall");
@@ -196,35 +282,33 @@ void Game::RegisterSystems() const {
 }
 
 void Game::Render() const {
-  // SDL_SetRenderDrawColor(renderer, 21, 21, 21, 255);
-  // SDL_RenderClear(renderer);
-  //
-  // registry->GetSystem<RenderSystem>().Update(quadRenderer, assetStore, camera);
-  // registry->GetSystem<RenderTextSystem>().Update(renderer, assetStore);
-  //
-  // if (debugColliders) {
-  //   registry->GetSystem<CollisionSystem>().RenderCollisionBox(renderer, camera);
-  //
-  //   int offsetX = (windowWidth - camera.w) / 2;
-  //   int offsetY = (windowHeight - camera.h) / 2;
-  //
-  //   SDL_Rect border = {offsetX, offsetY, camera.w, camera.h};
-  //   SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-  //   SDL_RenderDrawRect(renderer, &border);
-  // }
-  //
-  // SDL_RenderPresent(renderer);
   glClearColor(21 / 255.0f, 21 / 255.0f, 21 / 255.0f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT);
+  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   glm::mat4 view = glm::lookAt(camera3D.position, camera3D.target, glm::vec3(0, 1, 0));
   glm::mat4 projection = glm::perspective(glm::radians(45.0f),
       (float)windowWidth / windowHeight, 0.1f, 100.0f);
 
-  registry->GetSystem<RenderSystem>().Update(quadRenderer, assetStore, camera);
-  // Logger::Log("GL error: " + std::to_string(glGetError()));
-  // text and collision boxes come back later
+  glEnable(GL_DEPTH_TEST);
+  glUseProgram(meshProgram);
+  glUniformMatrix4fv(glGetUniformLocation(meshProgram, "view"), 1, GL_FALSE, glm::value_ptr(view));
+  glUniformMatrix4fv(glGetUniformLocation(meshProgram, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
 
+  GLint colorLocation = glGetUniformLocation(meshProgram, "objectColor");
+  GLint modelLocation = glGetUniformLocation(meshProgram, "model");
+  glm::mat4 groundModel = glm::mat4(1.0f);
+  glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(groundModel));
+  glUniform3f(colorLocation, 0.3f, 0.6f, 0.3f);
+  ground->Draw();
+
+  glm::mat4 playerModel = glm::translate(glm::mat4(1.0f), playerPosition);
+  glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(playerModel));
+  glUniform3f(colorLocation, 0.8f, 0.2f, 0.2f);
+  player->Draw();
+
+  glDisable(GL_DEPTH_TEST);
+
+  // registry->GetSystem<RenderSystem>().Update(quadRenderer, assetStore, camera);
   SDL_GL_SwapWindow(win);
 }
 
@@ -239,7 +323,6 @@ void Game::Run() {
 }
 
 void Game::Setup() {
-  // LoadLevel(0);
   LoadSandbox();
 }
 
@@ -280,7 +363,7 @@ void Game::Update() {
   registry->GetSystem<AnimationSystem>().Update(deltaTime);
   registry->GetSystem<CollisionSystem>().Update(eventBus);
   registry->GetSystem<ProjectileEmitSystem>().Update(registry);
-  registry->GetSystem<CameraMovementSystem>().Update(camera3D);
+  // registry->GetSystem<CameraMovementSystem>().Update(camera3D);
   registry->GetSystem<HealthSystem>().Update();
   registry->GetSystem<AISystem>().Update();
   registry->GetSystem<MouseTrackingSystem>().Update();
@@ -292,8 +375,8 @@ void Game::SpawnPlayer() const {
   Entity player = registry->CreateEntity();
   player.AddComponent<PlayerComponent>();
   player.AddComponent<NameComponent>("player");
-  player.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 32, windowHeight/2-60), glm::vec2(1.0, 1.0), 0.0);
-  player.AddComponent<RigidBodyComponent>(glm::vec2(0), glm::vec2(0), glm::vec2(200.0));
+  player.AddComponent<TransformComponent>(glm::vec3(windowWidth/2 - 32, 0, windowHeight/2-60), glm::vec3(1.0, 0, 1.0), 0.0);
+  player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(200.0, 0, 200.0));
   player.AddComponent<BoxColliderComponent>(32, 60);
   // player.AddComponent<BoxColliderComponent>(32, 60, 20);
   player.AddComponent<SpriteComponent>("", 32, 60, 2);
@@ -301,7 +384,7 @@ void Game::SpawnPlayer() const {
   player.AddComponent<InputComponent>();
   player.AddComponent<SettingsComponent>();
   player.AddComponent<CameraFollowComponent>();
-  player.AddComponent<ProjectileEmitterComponent>(glm::vec2(0), 0, 10000);
+  player.AddComponent<ProjectileEmitterComponent>(glm::vec3(0), 0, 10000);
   player.AddComponent<MouseTrackComponent>();
   player.AddComponent<InventoryComponent>();
 }

@@ -27,9 +27,12 @@ private:
     SDL_Window* win;
     SDL_Renderer* renderer;
     QuadRenderer quadRenderer;
-    Mesh meshRenderer;
     SDL_Rect camera;
     Camera camera3D;
+    std::unique_ptr<Mesh> ground;
+    std::unique_ptr<Mesh> player;
+    glm::vec3 playerPosition = glm::vec3(0.0f, 0.5f, 0.0f);
+    GLuint meshProgram;
 
     std::unique_ptr<Registry> registry;
     std::unique_ptr<AssetStore> assetStore;

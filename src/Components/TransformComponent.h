@@ -3,13 +3,13 @@
 #include <glm/glm.hpp>
 
 struct TransformComponent {
-    glm::vec2 position;
-    glm::vec2 previousPosition;
-    glm::vec2 scale;
+    glm::vec3 position;
+    glm::vec3 previousPosition;
+    glm::vec3 scale;
     double rotation;
 
-    TransformComponent(glm::vec2 position = glm::vec2(0.0f),
-                       glm::vec2 scale = glm::vec2(1.0f),
+    TransformComponent(glm::vec3 position = glm::vec3(0),
+                       glm::vec3 scale = glm::vec3(1.0f),
                        double rotation = 0.0) {
         this->position = position;
         this->previousPosition = position;

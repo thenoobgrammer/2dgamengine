@@ -1,7 +1,9 @@
 #pragma once
-#include <vector>
 
-#include "glad.h"
+#include <vector>
+#include <string>
+#include <glad/glad.h>
+
 #include "glm/glm.hpp"
 
 struct Vertex {
@@ -32,4 +34,6 @@ class Mesh {
     private:
     GLuint VAO, VBO, EBO;
     int indexCount;
+
+    void setupMesh();
 };

@@ -50,7 +50,7 @@ void LevelFactory::LoadLevel(int level = 0) {
     if (enemyCount > 0) {
       for (const auto& key : enemies.getMemberNames()) {
         int count =  enemies[key].asInt();
-        enemy_factory->Spawn(EnemyFactory::EnemyTypeFromString(key), "normal", glm::vec2(0), count);
+        enemy_factory->Spawn(EnemyFactory::EnemyTypeFromString(key), "normal", glm::vec3(0), count);
       }
     }
 
@@ -78,8 +78,8 @@ void LevelFactory::LoadTilemapLayer(const std::string& assetId, const std::strin
 
         Entity tile = registry->CreateEntity();
         tile.AddComponent<TransformComponent>(
-            glm::vec2(x * tileScale * tileSize, y * tileScale * tileSize),
-            glm::vec2(tileScale, tileScale),
+            glm::vec3(x * tileScale * tileSize, 0, y * tileScale * tileSize),
+            glm::vec3(tileScale, 0, tileScale),
             0.0
         );
         tile.AddComponent<SpriteComponent>(assetId, tileSize, tileSize, zIndex, false, srcRectX, srcRectY);

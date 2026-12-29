@@ -39,17 +39,17 @@ public:
             auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
 
             // applies movement vectors
-            auto move = [&](Action action, glm::vec2 direction, int row) {
+            auto move = [&](Action action, glm::vec3 direction, int row) {
                 input.heldActions.insert(action);
-                rigidBody.direction=direction;
+                rigidBody.direction = direction;
                 sprite.srcRect.y = sprite.height * row;
             };
 
             switch (ae.action) {
-                case Action::MoveUp: move(ae.action, {0, -1}, 0); break;
-                case Action::MoveRight: move(ae.action, {1, 0}, 1); break;
-                case Action::MoveDown: move(ae.action, {0, 1}, 2); break;
-                case Action::MoveLeft: move(ae.action, {-1, 0}, 3); break;
+                case Action::MoveUp: move(ae.action, {0, 0, -1}, 0); break;
+                case Action::MoveRight: move(ae.action, {1, 0, 0}, 1); break;
+                case Action::MoveDown: move(ae.action, {0, 0, 1}, 2); break;
+                case Action::MoveLeft: move(ae.action, {-1, 0, 0}, 3); break;
                 default: break;
             }
         }
@@ -73,23 +73,23 @@ public:
             auto& input = entity.GetComponent<InputComponent>();
             auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
 
-            glm::vec2 direction(0.0, 0.0);
-
+            glm::vec3 direction(0);
             if (entity.HasComponent<PlayerComponent>()) {
-                if (input.heldActions.count(Action::MoveUp)) direction.y -= 1.0;
-                else if (input.heldActions.count(Action::MoveDown)) direction.y += 1.0;
+                Logger::Log("we are in the movement system");
+                if (input.heldActions.count(Action::MoveUp)) direction.z -= 1.0;
+                else if (input.heldActions.count(Action::MoveDown)) direction.z += 1.0;
                 else if (input.heldActions.count(Action::MoveLeft)) direction.x -= 1.0;
                 else if (input.heldActions.count(Action::MoveRight)) direction.x += 1.0;
 
                 if (glm::length(direction) > 0) {
                     rigidBody.velocity = glm::normalize(direction) * glm::length(rigidBody.baseVelocity);
                 } else {
-                    rigidBody.velocity = glm::vec2(0);
+                    rigidBody.velocity = glm::vec3(0);
                 }
             }
             transform.previousPosition = transform.position;
             transform.position.x += rigidBody.velocity.x * deltaTime;
-            transform.position.y += rigidBody.velocity.y * deltaTime;
+            transform.position.z += rigidBody.velocity.z * deltaTime;
         }
     }
 };

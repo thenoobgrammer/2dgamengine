@@ -21,7 +21,7 @@ EnemyFactory::EnemyFactory(const std::unique_ptr<Registry>& registry)
     LoadEnemies();
 }
 
-void EnemyFactory::Spawn(EnemyType type, std::string variant, glm::vec2 position = glm::vec2(0), const int count = 1) {
+void EnemyFactory::Spawn(EnemyType type, std::string variant, glm::vec3 position = glm::vec3(0), const int count = 1) {
     if (enemyDatabase.find(type) == enemyDatabase.end()) {
         Logger::Err("Unknown enemy type");
         return;
@@ -29,14 +29,14 @@ void EnemyFactory::Spawn(EnemyType type, std::string variant, glm::vec2 position
     const auto& data = enemyDatabase[type];
 
     for (int i = 0; i < count; i++) {
-        glm::vec2 spawnPos = position + glm::vec2(rand() % 1000, rand() % 1000);
+        glm::vec3 spawnPos = position + glm::vec3(rand() % 1000, 0, rand() % 1000);
 
         Entity entity = this->registry->CreateEntity();
 
         entity.AddComponent<NameComponent>(data.name);
         entity.AddComponent<TagComponent>(Tag::Enemy);
-        entity.AddComponent<TransformComponent>(spawnPos, glm::vec2(1.0, 1.0), 0.0);
-        entity.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+        entity.AddComponent<TransformComponent>(spawnPos, glm::vec3(1.0, 0.0, 1.0), 0.0);
+        entity.AddComponent<RigidBodyComponent>(glm::vec3(0));
         entity.AddComponent<SpriteComponent>(data.variants.at(variant).spriteId, data.variants.at(variant).spriteWidth, data.variants.at(variant).spriteHeight, 1);
         entity.AddComponent<BoxColliderComponent>(data.variants.at(variant).spriteWidth, data.variants.at(variant).spriteHeight);
         entity.AddComponent<HealthComponent>(data.variants.at(variant).health);

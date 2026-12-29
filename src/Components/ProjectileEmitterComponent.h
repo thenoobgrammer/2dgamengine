@@ -4,7 +4,7 @@
 #include "glm/glm.hpp"
 
 struct ProjectileEmitterComponent {
-    glm::vec2 velocity;
+    glm::vec3 velocity;
     int repeatFrequency;
     int duration;
     int damage;
@@ -13,7 +13,7 @@ struct ProjectileEmitterComponent {
     bool shouldEmit;
 
     ProjectileEmitterComponent(
-        glm::vec2 velocity = glm::vec2(0.0, 0.0),
+        glm::vec3 velocity = glm::vec3(0),
         int repeatFrequency = 0,
         int duration = 10000, // in ms
         int damage = 10,

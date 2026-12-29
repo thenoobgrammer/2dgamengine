@@ -4,14 +4,14 @@
 
 
 struct RigidBodyComponent {
-    glm::vec2 velocity;
-    glm::vec2 direction;
-    glm::vec2 baseVelocity;
+    glm::vec3 velocity;
+    glm::vec3 direction;
+    glm::vec3 baseVelocity;
 
     RigidBodyComponent(
-        glm::vec2 velocity = glm::vec2(0.0f,  0.0f),
-        glm::vec2 direction = glm::vec2(1.0,  0.0),
-        glm::vec2 baseVelocity = glm::vec2(0.0f,  0.0f)
+        glm::vec3 velocity = glm::vec3(0),
+        glm::vec3 direction = glm::vec3(1.0f,  0.0f, 0.0f),
+        glm::vec3 baseVelocity = glm::vec3(0)
         ) {
         this->velocity = velocity;
         this->direction = direction;
