@@ -199,7 +199,6 @@ void Game::player() const {
   player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(5.0, 0, 5.0));
   player.AddComponent<BoxColliderComponent>(glm::vec3(1, 1, 1));
   player.AddComponent<MeshComponent>(meshData.vertices, meshData.indices, glm::vec3(255, 0, 0));
-  player.AddComponent<SpriteComponent>("", 32, 60, 2);
   player.AddComponent<TagComponent>(Tag::Player);
   player.AddComponent<InputComponent>();
   player.AddComponent<SettingsComponent>();
@@ -213,18 +212,17 @@ void Game::ground() const {
   MeshData meshData = meshFactory->CreatePlane();
   Entity ground = registry->CreateEntity();
   ground.AddComponent<MeshComponent>(meshData.vertices, meshData.indices ,glm::vec3(0, 0, 255));
-  ground.AddComponent<TransformComponent>(glm::vec3(0), glm::vec3(1, 2, 6));
-  ground.AddComponent<BoxColliderComponent>(glm::vec3(1, 2, 6));
+  ground.AddComponent<TransformComponent>(glm::vec3(0), glm::vec3(10, 2, 10));
+  ground.AddComponent<BoxColliderComponent>(glm::vec3(10, 2, 10));
   ground.AddComponent<NameComponent>("ground");
 }
 
 void Game::wall() const {
   MeshData meshData = meshFactory->CreateCube();
   Entity wall = registry->CreateEntity();
-  wall.AddComponent<TransformComponent>(glm::vec3(-5.0f, 0.5f, 0.0f), glm::vec3(1, 2, 6));
+  wall.AddComponent<TransformComponent>(glm::vec3(-5.0f, 1.0f, 0.0f), glm::vec3(1, 2, 6));
   wall.AddComponent<BoxColliderComponent>(glm::vec3(1, 2, 6));
   wall.AddComponent<MeshComponent>(meshData.vertices, meshData.indices);
-  wall.AddComponent<SpriteComponent>("", 32, DEFAULT_WINDOW_HEIGHT, 2);
   wall.AddComponent<NameComponent>("Left wall");
   wall.AddComponent<TagComponent>(Tag::Obstacle);
 }

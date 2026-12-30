@@ -22,7 +22,6 @@ class CollisionSystem: public System {
         CollisionSystem() {
             RequireComponent<TransformComponent>();
             RequireComponent<BoxColliderComponent>();
-            RequireComponent<SpriteComponent>();
         }
 
         void Update(std::unique_ptr<EventBus>& eventBus) {
@@ -52,13 +51,13 @@ class CollisionSystem: public System {
             }
         }
 
-        void RenderCollisionBox(MeshRenderer* renderer, GLuint meshProgram, const MeshData& cube) const {
+        void RenderCollisionBox(MeshRenderer* renderer, GLuint meshProgram, const MeshData& mesh) const {
             glUseProgram(meshProgram);
             GLint modelLocation = glGetUniformLocation(meshProgram, "model");
             GLint colorLocation = glGetUniformLocation(meshProgram, "objectColor");
 
-            renderer->vertices = cube.vertices;
-            renderer->indices = cube.indices;
+            renderer->vertices = mesh.vertices;
+            renderer->indices = mesh.indices;
 
             glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 

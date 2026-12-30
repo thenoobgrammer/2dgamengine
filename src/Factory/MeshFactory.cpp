@@ -4,10 +4,10 @@
 
 MeshData MeshFactory::CreatePlane() {
     std::vector<Vertex> vertices = {
-        {{-5.0f, 0.0f, -5.0f}},   // 0
-        {{ 5.0f, 0.0f, -5.0f}},   // 1
-        {{ 5.0f, 0.0f,  5.0f}},   // 2
-        {{-5.0f, 0.0f,  5.0f}}    // 3
+        {{-0.5f, 0.0f, -0.5f}},   // 0
+        {{ 0.5f, 0.0f, -0.5f}},   // 1
+        {{ 0.5f, 0.0f,  0.5f}},   // 2
+        {{-0.5f, 0.0f,  0.5f}}    // 3
     };
 
     std::vector<unsigned int> indices = {
