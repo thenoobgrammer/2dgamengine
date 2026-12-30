@@ -50,10 +50,10 @@ public:
         projectile.AddComponent<TagComponent>(Tag::Projectile);
         projectile.AddComponent<ProjectileComponent>(projectileEmitter.damage);
         projectile.AddComponent<TransformComponent>(projectilePosition,
-                                                    glm::vec3(1.0, 0.0, 1.0), 0.0);
+                                                    glm::vec3(1.0, 1.0, 1.0), 0.0);
         projectile.AddComponent<RigidBodyComponent>(projectileVelocity);
         projectile.AddComponent<SpriteComponent>("bullet-image", 4, 4, 4);
-        projectile.AddComponent<BoxColliderComponent>(4, 4);
+        projectile.AddComponent<BoxColliderComponent>(glm::vec3(1));
 
         // Update projectile emitter component
         projectileEmitter.lastEmissionTime = static_cast<int>(SDL_GetTicks());

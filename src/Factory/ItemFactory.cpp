@@ -15,7 +15,7 @@ void ItemFactory::Spawn(const Item& item, glm::vec3 position, int count) const {
         Entity newEntity = this->registry->CreateEntity();
         newEntity.AddComponent<NameComponent>();
         newEntity.AddComponent<SpriteComponent>("", 16, 16, 1);
-        newEntity.AddComponent<BoxColliderComponent>(16, 16);
+        newEntity.AddComponent<BoxColliderComponent>(glm::vec3(0.5, 0.5, 0.5));
         newEntity.AddComponent<TransformComponent>(position);
         newEntity.AddComponent<ItemComponent>(item.name, item.description);
         float angle = (rand() % 360) * M_PI / 180.0f;

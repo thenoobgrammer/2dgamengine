@@ -26,7 +26,7 @@ struct Camera {
 class Game {
 private:
     bool isRunning;
-    bool debugColliders;
+    bool debug;
     int msPreviousFrame = 0;
     SDL_Window* win;
     SDL_GLContext context;

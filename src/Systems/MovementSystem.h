@@ -21,7 +21,7 @@ public:
 
     void Subscribe(std::unique_ptr<EventBus>& eventBus) {
         eventBus->Subscribe<ActionEvent>(this, &MovementSystem::onMove);
-        // eventBus->Subscribe<CollisionEvent>(this, &MovementSystem::onStop);
+        eventBus->Subscribe<CollisionEvent>(this, &MovementSystem::onCollide);
     }
 
     static bool Matches(const Binding& b, SDL_KeyCode key) {
@@ -54,7 +54,7 @@ public:
         }
     }
 
-    void onStop(CollisionEvent& ce) {
+    void onCollide(CollisionEvent& ce) {
         auto& aTag = ce.a.GetComponent<TagComponent>();
         auto& bTag = ce.b.GetComponent<TagComponent>();
         if (aTag.tag == Tag::Obstacle && bTag.tag == Tag::Player) {
@@ -75,11 +75,11 @@ public:
             glm::vec3 direction(0);
             if (entity.HasComponent<PlayerComponent>()) {
                 if (input.heldActions.count(Action::MoveUp)) direction.z -= 1.0;
-                else if (input.heldActions.count(Action::MoveDown)) direction.z += 1.0;
-                else if (input.heldActions.count(Action::MoveLeft)) direction.x -= 1.0;
-                else if (input.heldActions.count(Action::MoveRight)) direction.x += 1.0;
+                if (input.heldActions.count(Action::MoveDown)) direction.z += 1.0;
+                if (input.heldActions.count(Action::MoveLeft)) direction.x -= 1.0;
+                if (input.heldActions.count(Action::MoveRight)) direction.x += 1.0;
 
-                if (glm::length(rigidBody.direction) > 0) {
+                if (glm::length(direction) > 0) {
                     rigidBody.velocity = glm::normalize(direction) * glm::length(rigidBody.baseVelocity);
                 } else {
                     rigidBody.velocity = glm::vec3(0);

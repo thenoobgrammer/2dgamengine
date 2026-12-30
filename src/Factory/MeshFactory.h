@@ -4,6 +4,7 @@
 struct MeshData {
     std::vector<Vertex> vertices;
     std::vector<unsigned int> indices;
+    std::vector<unsigned int> edges;
 };
 
 class MeshFactory {

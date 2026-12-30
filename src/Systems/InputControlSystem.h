@@ -44,7 +44,7 @@ class InputControlSystem : public System {
                     input.heldActions.insert(*action);
                 else
                     input.heldActions.erase(*action);
-                Logger::Log("pressed " + std::to_string(pressed));
+
                 eventBus->Emit<ActionEvent>(*action, pressed);
             }
         }

@@ -10,6 +10,13 @@
 #include "../Events/CollisionEvent.h"
 #include "../Events/InputEvent.h"
 
+struct BoxCollision {
+    glm::vec3 position;
+    double w;
+    double h;
+    double d;
+};
+
 class CollisionSystem: public System {
     public:
         CollisionSystem() {
@@ -35,50 +42,44 @@ class CollisionSystem: public System {
                     auto bTransform = b.GetComponent<TransformComponent>();
                     auto bCollider = b.GetComponent<BoxColliderComponent>();
 
-                    const bool collisionHappened = CheckAABBCollision(
-                        aTransform.position.x + aCollider.offset.x,
-                        aTransform.position.y + aCollider.offset.y,
-                        aCollider.width,
-                        aCollider.height,
-                        bTransform.position.x + bCollider.offset.x,
-                        bTransform.position.y + bCollider.offset.y,
-                        bCollider.width,
-                        bCollider.height
-                    );
+                    BoxCollision boxA = {aTransform.position, aCollider.size.x, aCollider.size.y, aCollider.size.z};
+                    BoxCollision boxB = {bTransform.position, bCollider.size.x, bCollider.size.y, bCollider.size.z};
 
-                    if (collisionHappened) {
+                    if (CheckBoxAABBCollision(boxA, boxB)) {
                         eventBus->Emit<CollisionEvent>(a, b);
                     }
                 }
             }
         }
 
-        void RenderCollisionBox(SDL_Renderer* renderer, SDL_Rect camera) {
+        void RenderCollisionBox(MeshRenderer* renderer, GLuint meshProgram, const MeshData& cube) const {
+            glUseProgram(meshProgram);
+            GLint modelLocation = glGetUniformLocation(meshProgram, "model");
+            GLint colorLocation = glGetUniformLocation(meshProgram, "objectColor");
+
+            renderer->vertices = cube.vertices;
+            renderer->indices = cube.indices;
+
+            glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
             for (auto entity: GetSystemEntities()) {
                 auto& collider = entity.GetComponent<BoxColliderComponent>();
                 auto& transform = entity.GetComponent<TransformComponent>();
 
-                const int cameraOffsetX = (DEFAULT_WINDOW_WIDTH - camera.w) / 2;
-                const int cameraOffsetY = (DEFAULT_WINDOW_HEIGHT - camera.h) / 2;
+                glm::mat4 model = glm::translate(glm::mat4(1.0f), transform.position);
+                model = glm::scale(model, collider.size);
 
-                SDL_Rect collisionBox = {
-                    static_cast<int>(transform.position.x + collider.offset.x - camera.x + cameraOffsetX),
-                    static_cast<int>(transform.position.y + collider.offset.y - camera.y + cameraOffsetY),
-                    static_cast<int>(collider.width * transform.scale.x),
-                    static_cast<int>(collider.height * transform.scale.y)
-                };
-
-                SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-                SDL_RenderDrawRect(renderer, &collisionBox);
+                glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));
+                glUniform3f(colorLocation, 1.0f, 0.0f, 0.0f);
+                renderer->Draw();
             }
+
+            glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         }
 
-    static bool CheckAABBCollision(double aX, double aY, double aW, double aH, double bX, double bY, double bW, double bH) {
-        return (
-            aX < bX + bW &&
-            aX + aW > bX &&
-            aY < bY + bH &&
-            aY + aH > bY
-        );
-    }
+        static bool CheckBoxAABBCollision(BoxCollision boxA, BoxCollision boxB) {
+            return std::abs(boxB.position.x - boxA.position.x) < (boxA.w + boxB.w) / 2 &&
+                   std::abs(boxB.position.y - boxA.position.y) < (boxA.h + boxB.h) / 2 &&
+                   std::abs(boxB.position.z - boxA.position.z) < (boxA.d + boxB.d) / 2;
+        }
 };

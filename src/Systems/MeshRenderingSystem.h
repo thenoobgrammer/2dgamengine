@@ -14,7 +14,7 @@ public:
         RequireComponent<TransformComponent>();
     }
 
-    void Update(MeshRenderer* renderer, GLuint meshProgram, Camera camera) {
+    void Update(MeshRenderer* renderer, GLuint meshProgram, Camera camera, bool debug = false) {
         glClearColor(21 / 255.0f, 21 / 255.0f, 21 / 255.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
@@ -37,10 +37,11 @@ public:
             model = glm::scale(model, transform.scale);
             glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));
             glUniform3f(colorLocation, mesh.color.r / 255.0f, mesh.color.g / 255.0f, mesh.color.b / 255.0f);
-
-            renderer->vertices = mesh.vertices;
-            renderer->indices = mesh.indices;
-            renderer->Draw();
+            if (!debug) {
+                renderer->vertices = mesh.vertices;
+                renderer->indices = mesh.indices;
+                renderer->Draw();
+            }
         }
         glDisable(GL_DEPTH_TEST);
     };

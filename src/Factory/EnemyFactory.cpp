@@ -35,10 +35,10 @@ void EnemyFactory::Spawn(EnemyType type, std::string variant, glm::vec3 position
 
         entity.AddComponent<NameComponent>(data.name);
         entity.AddComponent<TagComponent>(Tag::Enemy);
-        entity.AddComponent<TransformComponent>(spawnPos, glm::vec3(1.0, 0.0, 1.0), 0.0);
+        entity.AddComponent<TransformComponent>(spawnPos, glm::vec3(1.0));
         entity.AddComponent<RigidBodyComponent>(glm::vec3(0));
         entity.AddComponent<SpriteComponent>(data.variants.at(variant).spriteId, data.variants.at(variant).spriteWidth, data.variants.at(variant).spriteHeight, 1);
-        entity.AddComponent<BoxColliderComponent>(data.variants.at(variant).spriteWidth, data.variants.at(variant).spriteHeight);
+        entity.AddComponent<BoxColliderComponent>(glm::vec3(1.0));
         entity.AddComponent<HealthComponent>(data.variants.at(variant).health);
         entity.AddComponent<LootTableComponent>(data.variants.at(variant).lootTable);
         // entity.AddComponent<AIComponent>(data.variants.at(variant).chaseSpeed, data.variants.at(variant).behavior);

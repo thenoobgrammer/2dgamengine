@@ -10,6 +10,6 @@ class CollisionEvent: public Event {
         Entity b;
 
         CollisionEvent(Entity a, Entity b): a(a), b(b) {
-        // Logger::Log("Entity a " + std::to_string(a.GetId()) + " Entity b " + std::to_string(b.GetId()));
+            Logger::Log("Entity a " + a.GetComponent<NameComponent>().name + "collided with Entity b " + b.GetComponent<NameComponent>().name);
         }
 };
