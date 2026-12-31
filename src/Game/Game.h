@@ -1,5 +1,4 @@
-#ifndef INC_2DGAMEENGINE_GAME_H
-#define INC_2DGAMEENGINE_GAME_H
+#pragma once
 
 #include <SDL.h>
 
@@ -9,18 +8,32 @@
 #include "../Factory/EnemyFactory.h"
 #include "../Factory/ItemFactory.h"
 #include "../Factory/LevelFactory.h"
+#include "../Factory/MeshFactory.h"
+#include "../Renderer/MeshRenderer.h"
+#include "../Renderer/QuadRenderer.h"
 
-const int FPS = 60;
-const int MILLISECONDS_PER_FRAME = 1000 / FPS;
+inline constexpr int FPS = 60;
+inline constexpr int MILLISECONDS_PER_FRAME = 1000 / FPS;
+inline constexpr const char* GAME_TITLE = "3D Game Engine";
+inline constexpr int DEFAULT_WINDOW_WIDTH = 1280;
+inline constexpr int DEFAULT_WINDOW_HEIGHT = 720;
+inline constexpr double GRAVITY = 30.0f;
+
+struct Camera {
+    glm::vec3 position;
+    glm::vec3 target;
+};
 
 class Game {
 private:
     bool isRunning;
-    bool debugColliders;
+    bool debug;
     int msPreviousFrame = 0;
     SDL_Window* win;
-    SDL_Renderer* renderer;
-    SDL_Rect camera;
+    SDL_GLContext context;
+    std::unique_ptr<MeshRenderer> renderer;
+    Camera camera;
+    GLuint meshProgram;
 
     std::unique_ptr<Registry> registry;
     std::unique_ptr<AssetStore> assetStore;
@@ -28,13 +41,18 @@ private:
     std::unique_ptr<EnemyFactory> enemyFactory;
     std::unique_ptr<LevelFactory> levelFactory;
     std::unique_ptr<ItemFactory> itemFactory;
+    std::unique_ptr<MeshFactory> meshFactory;
 
     void RegisterSystems() const;
-    void LoadAssets() const;
-    void LoadFonts() const;
-    void SpawnEntities(int level) const;
-    void SpawnPlayer() const;
-    void SpawnUI() const;
+
+    void createMeshProgram();
+    void createContextWindow();
+    void initializeCamera();
+    void loadAssets() const;
+    void loadFonts() const;
+    void player() const;
+    void ground() const;
+    void wall() const;
 
 public:
     Game();
@@ -45,16 +63,10 @@ public:
     void Update();
     void Render() const;
     void Destroy() const;
-    void LoadLevel(int level) const;
     void LoadSandbox() const;
-    void Setup();
 
-    static int windowWidth;
-    static int windowHeight;
     static int mapWidth;
     static int mapHeight;
     static int mouseX;
     static int mouseY;
 };
-
-#endif //INC_2DGAMEENGINE_GAME_H

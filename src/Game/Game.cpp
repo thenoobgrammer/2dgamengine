@@ -1,5 +1,3 @@
-#include <fstream>
-#include <iostream>
 #include <SDL.h>
 #include <glm/glm.hpp>
 
@@ -36,13 +34,15 @@
 
 #include <string>
 
+#include "../Components/MeshComponent.h"
 #include "../Factory/ItemFactory.h"
+#include "../Factory/MeshFactory.h"
 #include "../Systems/LootSystem.h"
+#include "../Systems/MeshRenderingSystem.h"
 #include "../Systems/MouseControlSystem.h"
+#include "../tools/FileManager.h"
 
 struct SettingsComponent;
-int Game::windowWidth;
-int Game::windowHeight;
 int Game::mapWidth;
 int Game::mapHeight;
 int Game::mouseX;
@@ -52,13 +52,14 @@ const std::string ASSETS = std::string(ASSETS_PATH);
 
 Game::Game() {
   isRunning = false;
-  debugColliders = false;
+  debug = false;
   registry = std::make_unique<Registry>();
   assetStore = std::make_unique<AssetStore>();
   eventBus = std::make_unique<EventBus>();
   enemyFactory = std::make_unique<EnemyFactory>(registry);
   levelFactory = std::make_unique<LevelFactory>(registry, enemyFactory);
   itemFactory = std::make_unique<ItemFactory>(registry);
+  meshFactory = std::make_unique<MeshFactory>();
   mapWidth = 5000;
   mapHeight = 5000;
 }
@@ -67,102 +68,49 @@ Game::~Game() = default;
 
 void Game::Destroy() const {
   SDL_DestroyWindow(win);
-  SDL_DestroyRenderer(renderer);
+  SDL_GL_DeleteContext(context);
   SDL_Quit();
 }
 
+
 void Game::Initialize() {
-  if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
-    Logger::Log("SDL_Init error");
-    return;
-  }
+  // creates a sdl window + attaches opengl context to it
+  createContextWindow();
 
-  if (TTF_Init() != 0) {
-    Logger::Err("Failed to initialize SDL_ttf: " + std::string(TTF_GetError()));
-  }
+  // load glad
+  gladLoadGLLoader(SDL_GL_GetProcAddress);
 
-  SDL_DisplayMode displayMode;
-  SDL_GetCurrentDisplayMode(0, &displayMode);
-  windowWidth = 1280;//displayMode.w;
-  windowHeight = 720;//displayMode.h;
-  win = SDL_CreateWindow(
-    "2d Game Engine",
-    SDL_WINDOWPOS_CENTERED,
-    SDL_WINDOWPOS_CENTERED,
-    windowWidth,
-    windowHeight,
-    SDL_WINDOW_RESIZABLE);
-  if (!win) {
-    Logger::Err("SDL_CreateWindow error");
-    return;
-  }
+  // create the mesh program
+  createMeshProgram();
 
-  renderer = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED);
-  if (!renderer) {
-    Logger::Err("SDL_CreateRenderer error");
-  }
+  // initialize camera position
+  initializeCamera();
 
-  // SDL_SetWindowFullscreen(win, SDL_WINDOW_FULLSCREEN | SDL_RENDERER_PRESENTVSYNC);
-  SDL_SetWindowSize(win, windowWidth, windowHeight);
+  // initialize renderer
+  renderer = std::make_unique<MeshRenderer>(std::vector<Vertex>{}, std::vector<unsigned int>{});
+
   isRunning = true;
-
-  // initialize the camera with the entire screen area
-  camera.x = 0;
-  camera.y = 0;
-  camera.w = windowWidth;
-  camera.h = windowHeight;
 }
 
-void Game::LoadAssets() const {
-  assetStore->LoadTexture(renderer, "player-image", ASSETS + "assets/images/TX Player.png");
-  assetStore->LoadTexture(renderer, "chopper-image", ASSETS + "assets/images/chopper-spritesheet.png");
-  assetStore->LoadTexture(renderer, "tank", ASSETS + "assets/images/tank-panther-right.png");
-  assetStore->LoadTexture(renderer, "truck", ASSETS + "assets/images/truck-ford-right.png");
-  assetStore->LoadTexture(renderer, "radar-image", ASSETS + "assets/images/radar.png");
-  assetStore->LoadTexture(renderer, "tilemap-image", ASSETS + "assets/tilemaps/jungle.png");
-  assetStore->LoadTexture(renderer, "bullet-image", ASSETS + "assets/images/bullet.png");
-}
-
-void Game::LoadFonts() const {
-  assetStore->LoadFont("damage-font", ASSETS + "assets/fonts/charriot.ttf", 14);
-}
-
-void Game::LoadLevel(const int level) const {
-  // RegisterSystems();
-  LoadAssets();
-  LoadFonts();
-  levelFactory->LoadLevel(level);
-  SpawnEntities(level);
-}
-
-void Game::LoadSandbox() const {
-  LoadAssets();
-  SpawnPlayer();
-
-  Entity box = registry->CreateEntity();
-  box.AddComponent<TransformComponent>(glm::vec2(50, 0));
-  box.AddComponent<BoxColliderComponent>(50, windowHeight);
-  box.AddComponent<SpriteComponent>("", 32, windowHeight, 2);
-  box.AddComponent<NameComponent>("Left wall");
-  box.AddComponent<TagComponent>(Tag::Obstacle);
-}
-
-void Game::ProcessInput() {
-  SDL_Event event;
-  while (SDL_PollEvent(&event)) {
-    if (event.type == SDL_QUIT || event.key.keysym.sym == SDLK_ESCAPE)
-      isRunning = false;
-    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKQUOTE) {
-      debugColliders = !debugColliders;
-      continue;
-    }
-    eventBus->Emit<InputEvent>(event);
+void Game::Run() {
+  RegisterSystems();
+  LoadSandbox();
+  while (isRunning) {
+    ProcessInput();
+    Update();
+    Render();
   }
+}
+void Game::LoadSandbox() const {
+  ground();
+  player();
+  wall();
 }
 
 void Game::RegisterSystems() const {
   registry->AddSystem<MovementSystem>();
   registry->AddSystem<RenderSystem>();
+  registry->AddSystem<MeshRenderingSystem>();
   registry->AddSystem<AnimationSystem>();
   registry->AddSystem<CollisionSystem>();
   registry->AddSystem<DamageSystem>();
@@ -179,45 +127,17 @@ void Game::RegisterSystems() const {
   registry->AddSystem<ScannerSystem>();
 }
 
-void Game::Render() const {
-  SDL_SetRenderDrawColor(renderer, 21, 21, 21, 255);
-  SDL_RenderClear(renderer);
-
-  registry->GetSystem<RenderSystem>().Update(renderer, assetStore, camera);
-  registry->GetSystem<RenderTextSystem>().Update(renderer, assetStore);
-
-  if (debugColliders) {
-    registry->GetSystem<CollisionSystem>().RenderCollisionBox(renderer, camera);
-
-    int offsetX = (Game::windowWidth - camera.w) / 2;
-    int offsetY = (Game::windowHeight - camera.h) / 2;
-
-    SDL_Rect border = {offsetX, offsetY, camera.w, camera.h};
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-    SDL_RenderDrawRect(renderer, &border);
+void Game::ProcessInput() {
+  SDL_Event event;
+  while (SDL_PollEvent(&event)) {
+    if (event.type == SDL_QUIT || event.key.keysym.sym == SDLK_ESCAPE)
+      isRunning = false;
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKQUOTE) {
+      debug = !debug;
+      continue;
+    }
+    eventBus->Emit<InputEvent>(event);
   }
-
-  SDL_RenderPresent(renderer);
-}
-
-void Game::Run() {
-  RegisterSystems();
-  Setup();
-  while (isRunning) {
-    ProcessInput();
-    Update();
-    Render();
-  }
-}
-
-void Game::Setup() {
-  // LoadLevel(0);
-  LoadSandbox();
-}
-
-void Game::SpawnEntities(const int level) const {
-  SpawnPlayer();
-  // SpawnUI();
 }
 
 void Game::Update() {
@@ -231,6 +151,8 @@ void Game::Update() {
   double deltaTime = (SDL_GetTicks() - msPreviousFrame) / 1000.0;
 
   msPreviousFrame = SDL_GetTicks();
+
+  if (deltaTime > 0.05) deltaTime = 0.05;
 
   // Reset all event handlers for the current frame
   eventBus->Reset();
@@ -253,7 +175,7 @@ void Game::Update() {
   registry->GetSystem<AnimationSystem>().Update(deltaTime);
   registry->GetSystem<CollisionSystem>().Update(eventBus);
   registry->GetSystem<ProjectileEmitSystem>().Update(registry);
-  registry->GetSystem<CameraMovementSystem>().Update(camera);
+  // registry->GetSystem<CameraMovementSystem>().Update(camera3D);
   registry->GetSystem<HealthSystem>().Update();
   registry->GetSystem<AISystem>().Update();
   registry->GetSystem<MouseTrackingSystem>().Update();
@@ -261,84 +183,132 @@ void Game::Update() {
   registry->GetSystem<ScannerSystem>().Update(registry, eventBus);
 }
 
-void Game::SpawnPlayer() const {
+
+void Game::Render() const {
+  registry->GetSystem<MeshRenderingSystem>().Update(renderer.get(), meshProgram, camera, debug);
+  if (debug) {
+    registry->GetSystem<CollisionSystem>().RenderCollisionBox(renderer.get(), meshProgram, meshFactory->CreateCube());
+  }
+  SDL_GL_SwapWindow(win);
+}
+
+void Game::player() const {
+  MeshData meshData = meshFactory->CreateCube();
   Entity player = registry->CreateEntity();
   player.AddComponent<PlayerComponent>();
   player.AddComponent<NameComponent>("player");
-  player.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 32, windowHeight/2-60), glm::vec2(1.0, 1.0), 0.0);
-  player.AddComponent<RigidBodyComponent>(glm::vec2(0), glm::vec2(0), glm::vec2(200.0));
-  player.AddComponent<BoxColliderComponent>(32, 60);
-  player.AddComponent<SpriteComponent>("", 32, 60, 2);
+  player.AddComponent<TransformComponent>(glm::vec3(0.0f, 2.0f, 0.0f), glm::vec3(1));
+  player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(5.0, 9.5, 5.0), glm::vec3(0, 10, 0));
+  player.AddComponent<BoxColliderComponent>(glm::vec3(1, 1, 1));
+  player.AddComponent<MeshComponent>(meshData.vertices, meshData.indices, glm::vec3(255, 0, 0));
   player.AddComponent<TagComponent>(Tag::Player);
   player.AddComponent<InputComponent>();
   player.AddComponent<SettingsComponent>();
   player.AddComponent<CameraFollowComponent>();
-  player.AddComponent<ProjectileEmitterComponent>(glm::vec2(0), 0, 10000);
+  player.AddComponent<ProjectileEmitterComponent>(glm::vec3(0), 0, 10000);
   player.AddComponent<MouseTrackComponent>();
   player.AddComponent<InventoryComponent>();
 }
 
-void Game::SpawnUI() const {
-  Entity healthIndicator = registry->CreateEntity();
-  healthIndicator.AddComponent<NameComponent>("healthIndicator");
-  healthIndicator.AddComponent<TagComponent>(Tag::UIElement);
-  healthIndicator.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  healthIndicator.AddComponent<TransformComponent>(glm::vec2(30, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  healthIndicator.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+void Game::ground() const {
+  MeshData meshData = meshFactory->CreateCube();
+  Entity ground = registry->CreateEntity();
+  ground.AddComponent<MeshComponent>(meshData.vertices, meshData.indices ,glm::vec3(0, 0, 255));
+  ground.AddComponent<TransformComponent>(glm::vec3(0, -1, 0), glm::vec3(10, 2, 10));
+  ground.AddComponent<BoxColliderComponent>(glm::vec3(10, 2, 10));
+  ground.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(0), glm::vec3(0));
+  ground.AddComponent<NameComponent>("ground");
+  ground.AddComponent<TagComponent>(Tag::Obstacle);
+}
 
-  Entity armorIndicator = registry->CreateEntity();
-  armorIndicator.AddComponent<NameComponent>("armorIndicator");
-  armorIndicator.AddComponent<TagComponent>(Tag::UIElement);
-  armorIndicator.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  armorIndicator.AddComponent<TransformComponent>(glm::vec2(30 + 64, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  armorIndicator.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+void Game::wall() const {
+  MeshData meshData = meshFactory->CreateCube();
+  Entity wall = registry->CreateEntity();
+  wall.AddComponent<TransformComponent>(glm::vec3(-5.0f, 1.0f, 0.0f), glm::vec3(1, 2, 6));
+  wall.AddComponent<BoxColliderComponent>(glm::vec3(1, 2, 6));
+  wall.AddComponent<MeshComponent>(meshData.vertices, meshData.indices);
+  wall.AddComponent<NameComponent>("Left wall");
+  wall.AddComponent<TagComponent>(Tag::Obstacle);
+}
 
-  Entity weaponSlot1 = registry->CreateEntity();
-  weaponSlot1.AddComponent<NameComponent>("weaponSlot1");
-  weaponSlot1.AddComponent<TagComponent>(Tag::UIElement);
-  weaponSlot1.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  weaponSlot1.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 128, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  weaponSlot1.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+void Game::createMeshProgram() {
+  std::string vertexSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.vert");
+  std::string fragmentSource = FileManager::LocalFileRead(std::string(ASSETS_PATH) + "assets/shaders/mesh.frag");
 
-  Entity weaponSlot2 = registry->CreateEntity();
-  weaponSlot2.AddComponent<NameComponent>("weaponSlot2");
-  weaponSlot2.AddComponent<TagComponent>(Tag::UIElement);
-  weaponSlot2.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  weaponSlot2.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 - 64, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  weaponSlot2.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+  const char* vertexCode = vertexSource.c_str();
+  const char* fragmentCode = fragmentSource.c_str();
 
-  Entity attackSlot1 = registry->CreateEntity();
-  attackSlot1.AddComponent<NameComponent>("attackSlot1");
-  attackSlot1.AddComponent<TagComponent>(Tag::UIElement);
-  attackSlot1.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  attackSlot1.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 + 64, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  attackSlot1.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  glShaderSource(vertexShader, 1, &vertexCode, nullptr);
+  glCompileShader(vertexShader);
 
-  Entity attackSlot2 = registry->CreateEntity();
-  attackSlot2.AddComponent<NameComponent>("attackSlot2");
-  attackSlot2.AddComponent<TagComponent>(Tag::UIElement);
-  attackSlot2.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  attackSlot2.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 + 128, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  attackSlot2.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+  glShaderSource(fragmentShader, 1, &fragmentCode, nullptr);
+  glCompileShader(fragmentShader);
 
-  Entity attackSlot3 = registry->CreateEntity();
-  attackSlot3.AddComponent<NameComponent>("attackSlot3");
-  attackSlot3.AddComponent<TagComponent>(Tag::UIElement);
-  attackSlot3.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  attackSlot3.AddComponent<TransformComponent>(glm::vec2(windowWidth/2 + 192, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  attackSlot3.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+  GLuint program = glCreateProgram();
+  glAttachShader(program, vertexShader);
+  glAttachShader(program, fragmentShader);
+  glLinkProgram(program);
 
-  Entity specialAttackGauger = registry->CreateEntity();
-  specialAttackGauger.AddComponent<NameComponent>("specialAttackGauger");
-  specialAttackGauger.AddComponent<TagComponent>(Tag::UIElement);
-  specialAttackGauger.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  specialAttackGauger.AddComponent<TransformComponent>(glm::vec2(windowWidth - 64 - 30, windowHeight - 96), glm::vec2(1.0, 1.0), 0.0);
-  specialAttackGauger.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+  int linked;
+  glGetProgramiv(program, GL_LINK_STATUS, &linked);
+  Logger::Log("mesh shader linked=" + std::to_string(linked));
 
-  Entity itemBags = registry->CreateEntity();
-  itemBags.AddComponent<NameComponent>("itemBags");
-  itemBags.AddComponent<TagComponent>(Tag::UIElement);
-  itemBags.AddComponent<SpriteComponent>("", 64, 64, 2, true);
-  itemBags.AddComponent<TransformComponent>(glm::vec2(windowWidth - 64 - 30, 30), glm::vec2(1.0, 1.0), 0.0);
-  itemBags.AddComponent<RigidBodyComponent>(glm::vec2(0.0, 0.0));
+  meshProgram = program;
+}
+
+void Game::createContextWindow() {
+  if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
+    Logger::Log("SDL_Init error");
+    return;
+  }
+
+  if (TTF_Init() != 0) {
+    Logger::Err("Failed to initialize SDL_ttf: " + std::string(TTF_GetError()));
+  }
+
+  SDL_DisplayMode displayMode;
+  SDL_GetCurrentDisplayMode(0, &displayMode);
+
+  // for mac os
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+
+  // define the sdl window
+  win = SDL_CreateWindow(
+    GAME_TITLE,
+    SDL_WINDOWPOS_CENTERED,
+    SDL_WINDOWPOS_CENTERED,
+    DEFAULT_WINDOW_WIDTH,
+    DEFAULT_WINDOW_HEIGHT,
+    SDL_WINDOW_OPENGL);
+  if (!win) {
+    Logger::Err("SDL_CreateWindow error");
+    return;
+  }
+
+  // set window size
+  SDL_SetWindowSize(win, DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT);
+
+  // attaches opengl context to our window
+  context = SDL_GL_CreateContext(win);
+  if (!context) {
+    Logger::Err("SDL_GL_CreateContext error");
+  }
+}
+
+void Game::initializeCamera() {
+  camera.position = glm::vec3(0.0f, 8.0f, 12.0f);
+  camera.target = glm::vec3(0);
+}
+
+void Game::loadAssets() const {
+  assetStore->LoadTextureGL("bullet-image", ASSETS + "assets/images/bullet.png");
+}
+
+void Game::loadFonts() const {
+  assetStore->LoadFont("damage-font", ASSETS + "assets/fonts/charriot.ttf", 14);
 }

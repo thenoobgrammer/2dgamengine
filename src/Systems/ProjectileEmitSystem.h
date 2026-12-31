@@ -29,8 +29,8 @@ public:
            SDL_GetTicks() - projectileEmitter.lastEmissionTime >
                projectileEmitter.repeatFrequency) ||
           projectileEmitter.shouldEmit) {
-        glm::vec2 projectilePosition = transform.position;
-        glm::vec2 projectileVelocity = projectileEmitter.velocity;
+        glm::vec3 projectilePosition = transform.position;
+        glm::vec3 projectileVelocity = projectileEmitter.velocity;
 
         if (entity.HasComponent<SpriteComponent>()) {
           const auto sprite = entity.GetComponent<SpriteComponent>();
@@ -43,17 +43,17 @@ public:
           auto deltaY = track.mouseY - projectilePosition.y;
           auto radians = atan2(deltaX, deltaY);
 
-          projectileVelocity = glm::vec2(projectileEmitter.velocity.x * sin(radians), projectileEmitter.velocity.y * cos(radians));
+          projectileVelocity = glm::vec3(projectileEmitter.velocity.x * sin(radians), 0.0f, projectileEmitter.velocity.y * cos(radians));
         }
         Entity projectile = registry->CreateEntity();
         projectile.AddComponent<NameComponent>("projectile");
         projectile.AddComponent<TagComponent>(Tag::Projectile);
         projectile.AddComponent<ProjectileComponent>(projectileEmitter.damage);
         projectile.AddComponent<TransformComponent>(projectilePosition,
-                                                    glm::vec2(1.0, 1.0), 0.0);
+                                                    glm::vec3(1.0, 1.0, 1.0), 0.0);
         projectile.AddComponent<RigidBodyComponent>(projectileVelocity);
         projectile.AddComponent<SpriteComponent>("bullet-image", 4, 4, 4);
-        projectile.AddComponent<BoxColliderComponent>(4, 4);
+        projectile.AddComponent<BoxColliderComponent>(glm::vec3(1));
 
         // Update projectile emitter component
         projectileEmitter.lastEmissionTime = static_cast<int>(SDL_GetTicks());

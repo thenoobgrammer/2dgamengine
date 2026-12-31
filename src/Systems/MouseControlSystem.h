@@ -22,7 +22,7 @@ class MouseControlSystem : public System {
                 for (auto entity: GetSystemEntities()) {
                     auto& projectile = entity.GetComponent<ProjectileEmitterComponent>();
                     projectile.shouldEmit = true;
-                    projectile.velocity = glm::vec2(1.0) * 400.0f;
+                    projectile.velocity = glm::vec3(1.0) * 400.0f;
                 }
             }
         }

@@ -25,4 +25,14 @@ class CameraMovementSystem: public System {
             camera.y = transform.position.y - (camera.h / 2) + (sprite.height / 2);
         }
     }
+
+    void Update(Camera& camera) {
+        for (auto entity: GetSystemEntities()) {
+            auto transform = entity.GetComponent<TransformComponent>();
+            auto sprite = entity.GetComponent<SpriteComponent>();
+
+            camera.position.x = transform.position.x - (camera.position.x / 2) + (sprite.width / 2);
+            camera.position.y = transform.position.y - (camera.position.y / 2) + (sprite.height / 2);
+        }
+    }
 };

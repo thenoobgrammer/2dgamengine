@@ -28,6 +28,7 @@ struct SettingsComponent {
         Binding moveRight = KeyInput{SDLK_d};
         Binding moveLeft = KeyInput{SDLK_a};
         Binding moveDown = KeyInput{SDLK_s};
+        Binding jump = KeyInput{SDLK_SPACE};
         Binding cast = MouseInput{SDL_BUTTON_LEFT};
         Binding interact = KeyInput{SDLK_e};
         Binding viewInventory = KeyInput{SDLK_TAB};

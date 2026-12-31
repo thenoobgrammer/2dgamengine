@@ -1,10 +1,10 @@
 #ifndef INC_2DGAMEENGINE_ENEMY_H
 #define INC_2DGAMEENGINE_ENEMY_H
-#include "../Components/AIComponent.h"
+
 #include "../Components/elements/AIBehavior.h"
 #include "../Components/elements/DropItem.h"
 #include "../ECS/EntityManager.h"
-#include "glm/vec2.hpp"
+#include "glm/vec3.hpp"
 
 enum class EnemyType {
     Tank,
@@ -36,7 +36,7 @@ class EnemyFactory {
 
   public:
     EnemyFactory(const std::unique_ptr<Registry> &registry);
-    void Spawn(EnemyType type, std::string variant, glm::vec2 position, int count);
+    void Spawn(EnemyType type, std::string variant, glm::vec3 position, int count);
     void LoadEnemies();
     static EnemyType EnemyTypeFromString(const std::string& str);
 

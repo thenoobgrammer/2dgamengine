@@ -1,8 +1,9 @@
-#ifndef INC_2DGAMEENGINE_ANIMATIONSYSTEM_H
-#define INC_2DGAMEENGINE_ANIMATIONSYSTEM_H
+#pragma once
 
 #include <SDL.h>
+#ifdef _WIN32
 #include <windows.h>
+#endif
 #include "../Components/AnimationComponent.h"
 #include "../Components/SpriteComponent.h"
 #include "../ECS/EntityManager.h"
@@ -47,5 +48,3 @@ class AnimationSystem: public System {
             }
         }
 };
-
-#endif
