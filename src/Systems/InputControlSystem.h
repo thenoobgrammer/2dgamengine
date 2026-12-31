@@ -67,11 +67,12 @@ class InputControlSystem : public System {
             }
         }
 
-        static std::optional<Action> toAction(const Binding& b, const SettingsComponent& s) {
+        static std:: optional<Action> toAction(const Binding& b, const SettingsComponent& s) {
             if (b == s.moveUp)        return Action::MoveUp;
             if (b == s.moveRight)     return Action::MoveRight;
             if (b == s.moveDown)      return Action::MoveDown;
             if (b == s.moveLeft)      return Action::MoveLeft;
+            if (b == s.jump)            return Action::Jump;
             if (b == s.cast)          return Action::Cast;
             if (b == s.interact)      return Action::Interact;
             if (b == s.viewInventory) return Action::ViewInventory;

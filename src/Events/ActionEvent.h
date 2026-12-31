@@ -7,5 +7,7 @@ class ActionEvent: public Event {
 public:
     Action action;
     bool pressed;
-    ActionEvent(Action action, bool pressed = false) : action(action), pressed(pressed) {}
+    ActionEvent(Action action, bool pressed = false) : action(action), pressed(pressed) {
+        Logger::Log(ActionToString(action) + " was pressed");
+    }
 };

@@ -1,14 +1,11 @@
 #pragma once
 
-#include "MovementSystem.h"
 #include "../Components/BoxColliderComponent.h"
-#include "../Components/NameComponent.h"
-#include "../Components/SpriteComponent.h"
+#include "../Components/TagComponent.h"
 #include "../Components/TransformComponent.h"
 #include "../ECS/EntityManager.h"
 #include "../EventBus/EventBus.h"
 #include "../Events/CollisionEvent.h"
-#include "../Events/InputEvent.h"
 
 struct BoxCollision {
     glm::vec3 position;
@@ -22,33 +19,6 @@ class CollisionSystem: public System {
         CollisionSystem() {
             RequireComponent<TransformComponent>();
             RequireComponent<BoxColliderComponent>();
-        }
-
-        void Update(std::unique_ptr<EventBus>& eventBus) {
-            auto entities = GetSystemEntities();
-
-            for (auto i = entities.begin(); i != entities.end(); i++) {
-                Entity a = *i;
-                auto aTransform = a.GetComponent<TransformComponent>();
-                auto aCollider = a.GetComponent<BoxColliderComponent>();
-
-                for (auto j = i; j != entities.end(); j++) {
-                    Entity b = *j;
-
-                    if (a == b)
-                        continue;
-
-                    auto bTransform = b.GetComponent<TransformComponent>();
-                    auto bCollider = b.GetComponent<BoxColliderComponent>();
-
-                    BoxCollision boxA = {aTransform.position, aCollider.size.x, aCollider.size.y, aCollider.size.z};
-                    BoxCollision boxB = {bTransform.position, bCollider.size.x, bCollider.size.y, bCollider.size.z};
-
-                    if (CheckBoxAABBCollision(boxA, boxB)) {
-                        eventBus->Emit<CollisionEvent>(a, b);
-                    }
-                }
-            }
         }
 
         void RenderCollisionBox(MeshRenderer* renderer, GLuint meshProgram, const MeshData& mesh) const {
@@ -76,9 +46,50 @@ class CollisionSystem: public System {
             glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         }
 
-        static bool CheckBoxAABBCollision(BoxCollision boxA, BoxCollision boxB) {
-            return std::abs(boxB.position.x - boxA.position.x) < (boxA.w + boxB.w) / 2 &&
-                   std::abs(boxB.position.y - boxA.position.y) < (boxA.h + boxB.h) / 2 &&
-                   std::abs(boxB.position.z - boxA.position.z) < (boxA.d + boxB.d) / 2;
+        void Update(std::unique_ptr<EventBus>& eventBus) {
+            auto entities = GetSystemEntities();
+
+            for (auto i = entities.begin(); i != entities.end(); i++) {
+                Entity a = *i;
+                auto& aTransform = a.GetComponent<TransformComponent>();
+                auto& aCollider = a.GetComponent<BoxColliderComponent>();
+
+                for (auto j = i; j != entities.end(); j++) {
+                    Entity b = *j;
+
+                    if (a == b)
+                        continue;
+
+                    auto& bTransform = b.GetComponent<TransformComponent>();
+                    auto& bCollider = b.GetComponent<BoxColliderComponent>();
+
+                    BoxCollision boxA = {aTransform.position, aCollider.size.x, aCollider.size.y, aCollider.size.z};
+                    BoxCollision boxB = {bTransform.position, bCollider.size.x, bCollider.size.y, bCollider.size.z};
+
+                    glm::bvec3 collisionAxis = BoxAABBCollision(boxA, boxB);
+
+                    if (glm::all(collisionAxis)) {
+                        BoxCollision previousA = boxA;
+                        BoxCollision previousB = boxB;
+
+                        if (a.GetComponent<TagComponent>().tag == Tag::Obstacle)
+                            previousB.position = bTransform.previousPosition;
+                        else
+                            previousA.position = aTransform.previousPosition;
+
+                        glm::bvec3 previous = BoxAABBCollision(previousA, previousB);
+
+                        eventBus->Emit<CollisionEvent>(a, b, previous);
+                    }
+                }
+            }
+        }
+
+        static glm::bvec3 BoxAABBCollision(BoxCollision boxA, BoxCollision boxB) {
+            return {
+                std::abs(boxB.position.x - boxA.position.x) < (boxA.w + boxB.w) / 2,
+                std::abs(boxB.position.y - boxA.position.y) < (boxA.h + boxB.h) / 2,
+                std::abs(boxB.position.z - boxA.position.z) < (boxA.d + boxB.d) / 2
+            };
         }
 };

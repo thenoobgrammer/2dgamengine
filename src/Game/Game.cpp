@@ -152,6 +152,8 @@ void Game::Update() {
 
   msPreviousFrame = SDL_GetTicks();
 
+  if (deltaTime > 0.05) deltaTime = 0.05;
+
   // Reset all event handlers for the current frame
   eventBus->Reset();
 
@@ -195,8 +197,8 @@ void Game::player() const {
   Entity player = registry->CreateEntity();
   player.AddComponent<PlayerComponent>();
   player.AddComponent<NameComponent>("player");
-  player.AddComponent<TransformComponent>(glm::vec3(0.0f, 0.5f, 0.0f), glm::vec3(1));
-  player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(5.0, 0, 5.0));
+  player.AddComponent<TransformComponent>(glm::vec3(0.0f, 2.0f, 0.0f), glm::vec3(1));
+  player.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(5.0, 9.5, 5.0), glm::vec3(0, 10, 0));
   player.AddComponent<BoxColliderComponent>(glm::vec3(1, 1, 1));
   player.AddComponent<MeshComponent>(meshData.vertices, meshData.indices, glm::vec3(255, 0, 0));
   player.AddComponent<TagComponent>(Tag::Player);
@@ -209,12 +211,14 @@ void Game::player() const {
 }
 
 void Game::ground() const {
-  MeshData meshData = meshFactory->CreatePlane();
+  MeshData meshData = meshFactory->CreateCube();
   Entity ground = registry->CreateEntity();
   ground.AddComponent<MeshComponent>(meshData.vertices, meshData.indices ,glm::vec3(0, 0, 255));
-  ground.AddComponent<TransformComponent>(glm::vec3(0), glm::vec3(10, 2, 10));
+  ground.AddComponent<TransformComponent>(glm::vec3(0, -1, 0), glm::vec3(10, 2, 10));
   ground.AddComponent<BoxColliderComponent>(glm::vec3(10, 2, 10));
+  ground.AddComponent<RigidBodyComponent>(glm::vec3(0), glm::vec3(0), glm::vec3(0), glm::vec3(0));
   ground.AddComponent<NameComponent>("ground");
+  ground.AddComponent<TagComponent>(Tag::Obstacle);
 }
 
 void Game::wall() const {

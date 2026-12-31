@@ -12,11 +12,12 @@
 #include "../Renderer/MeshRenderer.h"
 #include "../Renderer/QuadRenderer.h"
 
-inline const int FPS = 60;
-inline const int MILLISECONDS_PER_FRAME = 1000 / FPS;
-inline const char* GAME_TITLE = "3D Game Engine";
-inline const int DEFAULT_WINDOW_WIDTH = 1280;
-inline const int DEFAULT_WINDOW_HEIGHT = 720;
+inline constexpr int FPS = 60;
+inline constexpr int MILLISECONDS_PER_FRAME = 1000 / FPS;
+inline constexpr const char* GAME_TITLE = "3D Game Engine";
+inline constexpr int DEFAULT_WINDOW_WIDTH = 1280;
+inline constexpr int DEFAULT_WINDOW_HEIGHT = 720;
+inline constexpr double GRAVITY = 30.0f;
 
 struct Camera {
     glm::vec3 position;

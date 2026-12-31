@@ -4,9 +4,9 @@
 
 struct TransformComponent {
     glm::vec3 position;
-    glm::vec3 previousPosition;
     glm::vec3 scale;
     double rotation;
+    glm::vec3 previousPosition;
 
     TransformComponent(glm::vec3 position = glm::vec3(0),
                        glm::vec3 scale = glm::vec3(1.0f),
